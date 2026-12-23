@@ -457,8 +457,10 @@ function buildSysList(){
 function setNav(act){
  document.querySelectorAll('#topNav button').forEach(b=>b.classList.toggle('on',b.dataset.act===act));
 }
+let selectGuardUntil=0,enterHeld=false;
+function guardSelect(){selectGuardUntil=Date.now()+500}
 function showGames(list,label,opts){
- opts=opts||{};
+ opts=opts||{};guardSelect();
  view='games';current=list;page=0;focusIdx=0;viewLabel=label;
  activeSys=opts.sys||null;
  $('homeView').style.display='none';$('gamesView').style.display='grid';
@@ -554,7 +556,7 @@ function selectGame(g,i){
  peek($('peekPrev'),current[i-1]);peek($('peekNext'),current[i+1]);
 }
 async function launch(g){
- if(!g)return;
+ if(!g||Date.now()<selectGuardUntil)return;guardSelect();
  msg('Summoning '+g.title+'…',15000);
  try{
   const r=await fetch(server+'/api/launch',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -566,7 +568,7 @@ async function launch(g){
  }catch(e){msg('Launch failed: cannot reach server')}
 }
 function goHome(){
- view='home';activeSys=null;
+ guardSelect();view='home';activeSys=null;
  $('gamesView').style.display='none';$('homeView').style.display='block';
  $('browseWhat').textContent='BROWSE CONSOLES';$('counter').textContent='';
  setNav('explore');layoutRing();updateHome();armAuto();
@@ -637,7 +639,10 @@ function gridCols(){
  const cs=getComputedStyle($('grid')).gridTemplateColumns;
  return Math.max(1,cs.split(' ').filter(Boolean).length);
 }
+document.addEventListener('keyup',e=>{if(e.key==='Enter')enterHeld=false});
 document.addEventListener('keydown',e=>{
+ if(e.repeat){if(e.key==='Enter')e.preventDefault();return}
+ if(e.key==='Enter'){e.preventDefault();if(enterHeld||Date.now()<selectGuardUntil)return;enterHeld=true}
  if($('cfg').open)return;
  const ae=document.activeElement;
  const inInput=ae&&ae.tagName==='INPUT';
