@@ -37,6 +37,15 @@ jobs:
         with:
           name: build-log
           path: /tmp/build.log
+      - name: Publish APK to ci-logs branch
+        run: |
+          cp app/android/app/build/outputs/apk/debug/*.apk knightmare-arcade-debug.apk
+          git config user.name ci; git config user.email ci@ci
+          git checkout --orphan ci-apk
+          git rm -rf . >/dev/null 2>&1 || true
+          git add -f knightmare-arcade-debug.apk
+          git commit -m "debug apk"
+          git push -f origin ci-apk
       - uses: actions/upload-artifact@v4
         with:
           name: knightmare-arcade-debug-apk
