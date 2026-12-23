@@ -1,0 +1,21 @@
+# Never commit games, art caches, indexes, keys
+*.zip
+*.smc
+*.sfc
+*.nes
+*.gba
+*.gb
+*.n64
+*.z64
+*.bin
+*.cue
+*.chd
+art/
+index.json
+art.json
+*.keystore
+*.jks
+local.properties
+build/
+.gradle/
+target/

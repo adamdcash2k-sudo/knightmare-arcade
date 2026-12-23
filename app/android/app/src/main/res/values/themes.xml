@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Knightmare" parent="android:Theme.NoTitleBar.Fullscreen">
+        <item name="android:windowBackground">#07070C</item>
+    </style>
+</resources>

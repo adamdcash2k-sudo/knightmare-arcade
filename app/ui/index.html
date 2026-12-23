@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knightmare Arcade</title>
+<style>
+:root{--bg:#050304;--blood:#c1121f;--bright:#ff2438;--deep:#5c060d;--bone:#e9dfca;--dim:#a99c84;--faint:#6f6455;--panel:rgba(12,5,8,.78);--line:rgba(193,18,31,.55)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse 90% 60% at 50% -5%,#220409 0%,#0d0307 42%,var(--bg) 78%);color:var(--bone);font-family:Georgia,'Times New Roman',Times,serif}
+button,input{font:inherit;color:var(--bone)}
+button{cursor:pointer;background:none;border:0}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:1px solid var(--bright);outline-offset:2px;box-shadow:0 0 22px rgba(255,36,56,.75),inset 0 0 18px rgba(193,18,31,.35)}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--deep);border-radius:3px}::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- cathedral backdrop: arches, rose window, fog, scanlines ---------- */
+.arches{position:fixed;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.glowtop{position:fixed;left:50%;top:-18vh;width:70vw;height:55vh;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(193,18,31,.17),transparent 65%);pointer-events:none}
+.floor{position:fixed;left:0;right:0;bottom:0;height:26vh;background:linear-gradient(180deg,transparent,rgba(92,6,13,.28) 55%,#000 100%),radial-gradient(ellipse 55% 90% at 50% 0%,rgba(255,36,56,.16),transparent 70%);pointer-events:none}
+.fog{position:fixed;width:65vw;height:20vh;border-radius:50%;filter:blur(38px);background:radial-gradient(ellipse,rgba(190,170,160,.13),transparent 70%);pointer-events:none;animation:drift 16s ease-in-out infinite alternate}
+.fog.a{left:-12vw;bottom:4vh}.fog.b{right:-14vw;bottom:10vh;animation-delay:-8s}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(6vw)}}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:80;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.20) 3px 4px),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.72) 100%)}
+
+/* ---------- header ---------- */
+header{position:relative;z-index:10;display:flex;align-items:flex-start;justify-content:space-between;padding:2.2vh 2.6vw 0;height:13.5vh}
+.brand{line-height:.95;min-width:19vw}
+.brand .name{font-size:clamp(24px,2.35vw,46px);letter-spacing:.10em;color:var(--bone);text-shadow:0 0 18px rgba(233,223,202,.25),0 2px 0 #000;white-space:nowrap}
+.brand .name b{color:var(--bright);font-weight:normal}
+.brand .arc{display:flex;align-items:center;gap:.7vw;margin-top:.5vh;font-size:clamp(13px,1.25vw,24px);letter-spacing:.62em;color:var(--bone)}
+.brand .arc:before,.brand .arc:after{content:"";height:1px;flex:0 0 2.2vw;background:linear-gradient(90deg,transparent,var(--blood))}
+.brand .arc:after{background:linear-gradient(90deg,var(--blood),transparent)}
+.brand .tag{margin-top:1vh;font-size:clamp(8px,.68vw,13px);letter-spacing:.34em;color:var(--dim)}
+nav.top{display:flex;gap:1.8vw;padding-top:1.6vh}
+nav.top button{position:relative;padding:.6vh .2vw;font-size:clamp(11px,.95vw,18px);letter-spacing:.22em;color:var(--dim)}
+nav.top button:hover{color:var(--bone)}
+nav.top button.on{color:var(--bone)}
+nav.top button.on:after{content:"";position:absolute;left:0;right:0;bottom:-.4vh;height:2px;background:linear-gradient(90deg,transparent,var(--bright),transparent);box-shadow:0 0 12px var(--bright)}
+nav.top button.on:before{content:"◆";position:absolute;left:50%;bottom:-1.7vh;transform:translateX(-50%);font-size:9px;color:var(--bright)}
+.player{display:flex;align-items:center;gap:1vw;padding-top:.6vh;text-align:left}
+.player .helm{width:clamp(34px,2.6vw,50px);height:clamp(34px,2.6vw,50px);border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,1.4vw,26px);color:var(--bone);box-shadow:0 0 16px rgba(193,18,31,.45),inset 0 0 12px rgba(193,18,31,.35)}
+.player .who{font-size:clamp(11px,.9vw,17px);letter-spacing:.18em}
+.player .lvl{font-size:clamp(9px,.72vw,14px);letter-spacing:.2em;color:var(--dim);margin-top:.3vh}
+.player .bar{width:7vw;height:3px;background:#2a1214;margin-top:.6vh}.player .bar i{display:block;height:100%;width:64%;background:var(--bright);box-shadow:0 0 8px var(--bright)}
+.clock{text-align:right;padding-top:.4vh}
+.clock .t{font-size:clamp(16px,1.5vw,29px);letter-spacing:.12em}
+.clock .d{font-size:clamp(9px,.72vw,14px);letter-spacing:.3em;color:var(--dim);margin-top:.3vh}
+
+/* ---------- shared panels ---------- */
+main{position:relative;z-index:5;height:calc(100vh - 13.5vh - 6vh)}
+.panel{position:relative;background:linear-gradient(180deg,rgba(22,7,10,.82),var(--panel));border:1px solid var(--line);box-shadow:0 0 0 1px rgba(0,0,0,.8),0 0 28px rgba(0,0,0,.75),inset 0 0 34px rgba(92,6,13,.28);padding:1.6vh 1.1vw}
+.panel:before,.panel:after{content:"◆";position:absolute;font-size:10px;color:var(--bright);text-shadow:0 0 8px var(--bright)}
+.panel:before{top:-7px;left:-5px}.panel:after{bottom:-7px;right:-5px}
+.kicker{font-size:clamp(9px,.72vw,14px);letter-spacing:.34em;color:var(--bright)}
+.rule{height:1px;margin:1.1vh 0;background:linear-gradient(90deg,var(--blood),rgba(193,18,31,.08))}
+
+/* ---------- home ---------- */
+#homeView .rail{position:absolute;left:2.6vw;top:5vh;width:16.5vw;z-index:6}
+.rail button{display:flex;align-items:center;gap:.8vw;width:100%;text-align:left;padding:1.35vh .9vw;font-size:clamp(11px,.9vw,18px);letter-spacing:.15em;white-space:nowrap;color:var(--dim);border-left:2px solid transparent}
+.rail button .ic{width:1.6vw;text-align:center;color:var(--bone);font-size:1.05em}
+.rail button:hover{color:var(--bone)}
+.rail button.on{color:#fff;background:linear-gradient(90deg,rgba(193,18,31,.48),rgba(193,18,31,.05));border-left-color:var(--bright);box-shadow:0 0 22px rgba(193,18,31,.35)}
+.rail button .go{margin-left:auto;color:var(--bright)}
+.searchbox{margin-top:2.2vh;width:100%;background:rgba(8,4,6,.8);border:1px solid rgba(193,18,31,.4);padding:1.1vh .8vw;font-size:clamp(12px,.9vw,17px);letter-spacing:.08em}
+.searchbox::placeholder{color:var(--faint);letter-spacing:.18em}
+#nowPanel{position:absolute;left:2.6vw;bottom:1vh;width:16.5vw;z-index:6}
+#nowPanel h2,#featPanel h2{margin:.7vh 0 .2vh;font-weight:normal;font-size:clamp(18px,1.55vw,30px);letter-spacing:.10em;line-height:1.08}
+#nowPanel .sub,#featPanel .sub{font-size:clamp(9px,.72vw,14px);letter-spacing:.26em;color:var(--dim)}
+#nowPanel .desc{margin:1.2vh 0;font-size:clamp(11px,.82vw,16px);line-height:1.5;letter-spacing:.06em;color:#cfc3ab}
+.spec{display:flex;gap:0;border-top:1px solid rgba(193,18,31,.3);border-bottom:1px solid rgba(193,18,31,.3);padding:.9vh 0;text-align:center}
+.spec div{flex:1}.spec div+div{border-left:1px solid rgba(193,18,31,.3)}
+.spec .k{font-size:clamp(8px,.62vw,12px);letter-spacing:.26em;color:var(--faint)}
+.spec .v{font-size:clamp(12px,.95vw,18px);letter-spacing:.12em;margin-top:.3vh}
+.thumbs{display:flex;gap:.45vw;margin-top:1.1vh}
+.thumbs img,.thumbs .ph{flex:1;width:31%;height:6.4vh;object-fit:cover;border:1px solid rgba(193,18,31,.45);background:#160608}
+#featPanel{position:absolute;right:2.6vw;top:3.5vh;width:17.5vw;z-index:6}
+#featPanel .art{margin-top:1.4vh;height:21vh;border:1px solid rgba(193,18,31,.5);overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#5c060d,#0a0305 72%)}
+#featPanel .art img{width:100%;height:100%;object-fit:cover;filter:sepia(.95) hue-rotate(-36deg) saturate(2.4) brightness(.68) contrast(1.15)}
+#featPanel ul{list-style:none;margin:1.2vh 0;padding:0;font-size:clamp(11px,.85vw,16px);letter-spacing:.14em;line-height:2;color:#cfc3ab}
+#featPanel ul b{color:var(--bone);font-weight:normal}
+#featPanel .crt{margin-top:1.2vh;font-size:clamp(11px,.85vw,16px);letter-spacing:.16em}
+#featPanel .crt span{color:var(--bright)}
+.comp{display:flex;justify-content:space-between;font-size:clamp(10px,.78vw,15px);letter-spacing:.24em;color:var(--dim);margin-top:1.4vh}
+.compbar{height:4px;background:#2a1214;margin-top:.7vh}.compbar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--bright) 0 10px,#7a0a14 10px 13px);box-shadow:0 0 10px rgba(255,36,56,.7)}
+
+#stage{position:absolute;left:19vw;right:20.5vw;top:0;bottom:0;perspective:1400px}
+.beam{position:absolute;left:50%;top:2vh;width:24vw;height:58vh;transform:translateX(-50%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,36,56,.03),rgba(255,36,56,.09) 78%,rgba(255,36,56,.01));pointer-events:none}
+.rings{position:absolute;left:50%;top:16vh;width:30vw;height:9vh;transform:translateX(-50%);border:1px solid rgba(255,36,56,.28);border-radius:50%;pointer-events:none}
+.rings:before{content:"";position:absolute;inset:16% 7%;border:1px dashed rgba(255,36,56,.35);border-radius:50%}
+.sys{position:absolute;left:50%;top:39%;width:min(23.5vw,470px);text-align:center;cursor:pointer;transition:transform .75s cubic-bezier(.2,.8,.25,1),opacity .75s;will-change:transform}
+.sys .holo{position:relative;animation:hover 3.6s ease-in-out infinite}
+.sys .holo:before{content:"";position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,36,56,.34),transparent 68%);filter:blur(18px)}
+.sys img{position:relative;width:100%;aspect-ratio:4/3;object-fit:cover;mix-blend-mode:screen;clip-path:inset(1% 3% 17% 3%);margin-bottom:-12%;-webkit-mask-image:radial-gradient(ellipse 74% 74% at 50% 42%,#000 52%,transparent 80%);mask-image:radial-gradient(ellipse 74% 74% at 50% 42%,#000 52%,transparent 80%);filter:grayscale(1) brightness(.9) contrast(1.5) sepia(1) hue-rotate(-48deg) saturate(5)}
+.sys .holo:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,36,56,.13) 3px 4px);mix-blend-mode:screen;pointer-events:none}
+.sys.sel .holo{animation:hover 3.6s ease-in-out infinite,sway 7s ease-in-out infinite}
+.sys.sel img{filter:grayscale(1) brightness(1) contrast(1.5) sepia(1) hue-rotate(-48deg) saturate(5.5)}
+@keyframes hover{0%,100%{translate:0 0}50%{translate:0 -14px}}
+@keyframes sway{0%,100%{rotate:y -13deg}50%{rotate:y 13deg}}
+.sys .name{margin-top:.6vh;font-size:clamp(15px,1.45vw,28px);letter-spacing:.24em;text-shadow:0 0 16px rgba(255,36,56,.55)}
+.sys .meta{margin-top:.4vh;font-size:clamp(8px,.68vw,13px);letter-spacing:.3em;color:var(--dim)}
+.sys .meta:after{content:"";display:block;width:52%;height:1px;margin:.8vh auto 0;background:linear-gradient(90deg,transparent,var(--blood),transparent)}
+#sigil{position:absolute;left:50%;bottom:2.5vh;width:min(47vw,900px);height:15vh;transform:translateX(-50%);pointer-events:none}
+#sigil .ring{position:absolute;inset:0;border:2px solid rgba(255,36,56,.85);border-radius:50%;box-shadow:0 0 44px rgba(255,36,56,.55),inset 0 0 44px rgba(255,36,56,.35);animation:pulse 3.4s ease-in-out infinite}
+#sigil .ring.r2{inset:13% 5%;border-width:1px;border-style:dashed;opacity:.8}
+#sigil .ring.r3{inset:27% 11%;border-width:1px;opacity:.65}
+#sigil .ring.r4{inset:40% 18%;border-width:1px;border-color:rgba(255,36,56,.5);background:radial-gradient(ellipse,rgba(255,36,56,.22),transparent 70%)}
+#sigil .dia{position:absolute;left:50%;top:-4px;transform:translateX(-50%);color:var(--bright);text-shadow:0 0 12px var(--bright)}
+@keyframes pulse{0%,100%{box-shadow:0 0 34px rgba(255,36,56,.45),inset 0 0 34px rgba(255,36,56,.3)}50%{box-shadow:0 0 58px rgba(255,36,56,.8),inset 0 0 54px rgba(255,36,56,.5)}}
+#enterPill{position:absolute;left:50%;bottom:12.5vh;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:1.4vw;padding:1.15vh 1.8vw;background:linear-gradient(90deg,rgba(92,6,13,.25),rgba(20,5,8,.92),rgba(92,6,13,.25));border:1px solid var(--bright);box-shadow:0 0 26px rgba(255,36,56,.5);font-size:clamp(12px,.95vw,18px);letter-spacing:.22em;white-space:nowrap}
+#enterPill .key{background:var(--bone);color:#14040a;border-radius:4px;padding:.25vh .6vw;letter-spacing:.14em}
+#enterPill .sep{width:1px;height:2.2vh;background:rgba(233,223,202,.35)}
+
+/* ---------- games ---------- */
+#gamesView{display:none;grid-template-columns:16.5vw 26vw 1fr 24.5vw;gap:1.3vw;padding:0 2.6vw}
+#libCol{min-height:0;display:flex;flex-direction:column}
+#libCol h3{margin:.4vh 0 0;font-weight:normal;font-size:clamp(13px,1.05vw,20px);letter-spacing:.3em}
+#libLabel{margin-top:.8vh;font-size:clamp(10px,.78vw,15px);letter-spacing:.22em;color:var(--bright);min-height:2.2vh}
+#sysList{margin-top:1vh;overflow-y:auto;min-height:0}
+#sysList button{display:flex;align-items:baseline;justify-content:space-between;gap:.6vw;width:100%;text-align:left;padding:1.5vh .9vw;border-bottom:1px solid rgba(233,223,202,.13);border-left:2px solid transparent;color:var(--dim)}
+#sysList button .sn{font-size:clamp(13px,1.05vw,20px);letter-spacing:.16em}
+#sysList button .sc{font-size:clamp(9px,.7vw,13px);letter-spacing:.18em;color:var(--faint);white-space:nowrap}
+#sysList button:hover{color:var(--bone)}
+#sysList button.on{color:#fff;background:linear-gradient(90deg,rgba(193,18,31,.62),rgba(193,18,31,.08));border:1px solid var(--bright);box-shadow:0 0 24px rgba(255,36,56,.45)}
+#sysList button.on .sc{color:#ffd9dc}
+#libCol .quote{margin-top:auto;padding-top:2vh;font-style:italic;font-size:clamp(12px,.92vw,18px);line-height:1.55;color:#cfc3ab;border-left:2px solid var(--blood);padding-left:.9vw}
+#selCol{text-align:center;min-height:0}
+#selCol .kicker{display:block;margin:.2vh 0 1vh}
+#selCard{position:relative;display:block;width:100%;padding:0;text-align:center}
+#selCard .frame{position:relative;border:1px solid var(--bright);box-shadow:0 0 34px rgba(255,36,56,.55),0 24px 44px rgba(0,0,0,.8);background:#0d0508;animation:hover 4.4s ease-in-out infinite}
+#selCard .frame{display:block;position:relative;z-index:1;background:radial-gradient(ellipse at 50% 38%,#2a050b,#070304 78%)}
+#selCard img.cover{width:100%;height:47vh;object-fit:contain;display:block}
+#selCard .ph{height:47vh;display:flex;align-items:center;justify-content:center;font-size:90px;color:var(--blood);background:radial-gradient(ellipse at 50% 35%,#2a050b,#050304 75%)}
+.peek{position:absolute;top:10vh;width:30%;z-index:0;opacity:.6;filter:brightness(.7)}
+.peek img{width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid rgba(193,18,31,.6);box-shadow:0 18px 34px rgba(0,0,0,.85)}
+.peek.prev{left:-9%;transform:rotateY(38deg) rotate(-2deg)}
+.peek.next{right:-9%;transform:rotateY(-38deg) rotate(2deg)}
+#selTitle{margin:1.6vh 0 .6vh;font-weight:normal;font-size:clamp(24px,2.15vw,42px);letter-spacing:.08em;line-height:1.08;text-shadow:0 0 18px rgba(255,36,56,.35)}
+#selMeta{display:flex;justify-content:center;flex-wrap:wrap;gap:0;font-size:clamp(10px,.8vw,15px);letter-spacing:.2em;color:var(--dim)}
+#selMeta span{padding:0 .9vw}#selMeta span+span{border-left:1px solid rgba(233,223,202,.3)}
+#selDesc{margin:1.2vh auto 0;max-width:92%;font-size:clamp(12px,.92vw,18px);line-height:1.55;color:#cfc3ab}
+#gridCol{min-height:0;display:flex;flex-direction:column}
+#gridCol .kicker{margin:.2vh 0 1vh}
+#grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vh .9vw;padding:1vh .4vw 3vh;align-content:start}
+.card{padding:0;text-align:center;animation:float 4.2s ease-in-out infinite}
+.card:nth-child(3n){animation-delay:-1.4s}.card:nth-child(4n){animation-delay:-2.3s}.card:nth-child(5n){animation-delay:-.7s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-.7deg)}50%{transform:translateY(-8px) rotate(.7deg)}}
+.card img,.card .ph{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border:1px solid rgba(193,18,31,.45);box-shadow:0 14px 28px rgba(0,0,0,.85),0 0 12px rgba(193,18,31,.25);background:linear-gradient(160deg,#1c0a0a,#000)}
+.card .ph{display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--blood)}
+.card:hover img,.card:focus-visible img,.card.sel img{border-color:var(--bright);box-shadow:0 18px 34px #000,0 0 26px rgba(255,36,56,.75)}
+.card.sel{animation:none;transform:scale(1.04)}
+.card .t{font-size:clamp(10px,.72vw,14px);margin-top:.7vh;line-height:1.3;color:#d8ccb4}
+#moreBtn{grid-column:1/-1;padding:1.4vh;border:1px solid var(--line);letter-spacing:.26em;color:var(--bone);background:rgba(20,5,8,.8)}
+#emptyMsg{grid-column:1/-1;text-align:center;color:var(--dim);letter-spacing:.2em;padding:6vh 1vw;line-height:2}
+#playPanel{align-self:start;transform:rotate(.4deg)}
+#playPanel .head{display:flex;justify-content:space-between;align-items:center}
+#playPanel .tag{border:1px solid var(--blood);padding:.35vh .6vw;font-size:clamp(9px,.7vw,13px);letter-spacing:.28em;color:#ffb3ba;background:rgba(92,6,13,.5)}
+#playPanel .sysyear{font-size:clamp(10px,.78vw,15px);letter-spacing:.24em;color:var(--dim)}
+#dSnap{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;margin-top:1.2vh;border:1px solid rgba(193,18,31,.55);background:#0a0305;box-shadow:inset 0 0 30px #000}
+#playPanel .thumbs img{height:7.5vh}
+#playPanel .quote{margin-top:1.4vh;font-style:italic;font-size:clamp(13px,1vw,19px);line-height:1.55;color:#e2d6bd}
+#playPanel .launchline{margin-top:1.2vh;font-size:clamp(10px,.78vw,15px);letter-spacing:.22em;color:var(--bright)}
+
+/* ---------- footer hints ---------- */
+footer{position:relative;z-index:10;height:6vh;display:flex;align-items:center;justify-content:space-between;padding:0 2.6vw;font-size:clamp(10px,.82vw,16px);letter-spacing:.24em;color:var(--dim)}
+footer .grp{display:flex;align-items:center;gap:1.6vw}
+footer .hint b{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;margin-right:.45em;border:1px solid var(--dim);border-radius:50%;color:var(--bone);font-weight:normal}
+footer .hint b.red{border-color:var(--bright);color:#ffb3ba;box-shadow:0 0 10px rgba(255,36,56,.6)}
+footer .mid{color:var(--bright);letter-spacing:.6em}
+#counter{color:var(--bone);min-width:7vw}
+#msg{position:fixed;left:50%;bottom:8vh;transform:translateX(-50%);z-index:90;display:none;max-width:88vw;text-align:center;background:rgba(10,4,7,.96);border:1px solid var(--bright);box-shadow:0 0 30px rgba(255,36,56,.5);padding:1.6vh 2vw;font-size:clamp(14px,1.05vw,20px);letter-spacing:.08em}
+dialog{background:linear-gradient(180deg,#18070b,#0a0407);color:var(--bone);border:1px solid var(--bright);box-shadow:0 0 44px rgba(255,36,56,.55);max-width:92vw;padding:3vh 2.4vw}
+dialog::backdrop{background:rgba(0,0,0,.78)}
+dialog h2{margin:0 0 1vh;font-weight:normal;letter-spacing:.2em}
+dialog p{line-height:1.6;color:#cfc3ab;max-width:34em}
+dialog input{width:30em;max-width:82vw;background:#080406;border:1px solid var(--line);padding:1.2vh 1vw}
+dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.18em;background:rgba(92,6,13,.35)}
+@media (max-width:1100px){#featPanel{display:none}#stage{right:2vw}.brand{min-width:0}nav.top{gap:1.2vw}.player .who,.player .lvl,.player .bar{display:none}}
+@media (max-width:760px){#nowPanel{display:none}#homeView .rail{width:34vw}#stage{left:36vw}.clock{display:none}}
+</style></head><body>
+
+<svg class="arches" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><path id="arch" d="M0,1080 L0,470 Q0,250 150,95 Q300,250 300,470 L300,1080 M38,1080 L38,480 Q38,285 150,160 Q262,285 262,480 L262,1080" fill="none"/></defs>
+<g stroke="rgba(150,28,40,.38)" stroke-width="2">
+<use href="#arch" x="-60"/><use href="#arch" x="300"/><use href="#arch" x="660"/><use href="#arch" x="1020"/><use href="#arch" x="1380"/><use href="#arch" x="1700"/>
+</g>
+<g fill="none" stroke="rgba(255,36,56,.30)" stroke-width="2">
+<circle cx="960" cy="215" r="118"/><circle cx="960" cy="215" r="82"/><circle cx="960" cy="215" r="34"/>
+<path d="M960,97 L960,333 M842,215 L1078,215 M877,132 L1043,298 M1043,132 L877,298"/>
+</g></svg>
+<div class="glowtop"></div><div class="floor"></div><div class="fog a"></div><div class="fog b"></div>
+
+<header>
+ <div class="brand">
+  <div class="name">KNIGHT<b>†</b>MARE</div>
+  <div class="arc">ARCADE</div>
+  <div class="tag">CHOOSE YOUR REALM OF PLAY</div>
+ </div>
+ <nav class="top" id="topNav">
+  <button data-act="explore" class="on">EXPLORE</button>
+  <button data-act="library">LIBRARY</button>
+  <button data-act="collections">COLLECTIONS</button>
+  <button data-act="playlist">PLAYLIST</button>
+  <button data-act="settings">SETTINGS</button>
+ </nav>
+ <div style="display:flex;gap:1.6vw;align-items:flex-start">
+  <div class="player"><div class="helm">♞</div><div>
+   <div class="who">PLAYER_ONE</div><div class="lvl">LEVEL 13</div><div class="bar"><i></i></div>
+  </div></div>
+  <div class="clock"><div class="t" id="clockT">--:--</div><div class="d" id="clockD">SECTOR VII</div></div>
+ </div>
+</header>
+
+<main id="homeView">
+ <aside class="rail" id="rail">
+  <button data-act="consoles" class="on"><span class="ic">♜</span>CONSOLES<span class="go">›</span></button>
+  <button data-act="games"><span class="ic">▦</span>GAMES</button>
+  <button data-act="origins"><span class="ic">✜</span>ARCADE ORIGINS</button>
+  <button data-act="favorites"><span class="ic">♡</span>FAVORITES</button>
+  <button data-act="recent"><span class="ic">◷</span>RECENTLY PLAYED</button>
+  <button data-act="vault"><span class="ic">⚿</span>VAULT</button>
+  <input class="searchbox" id="searchHome" placeholder="SEARCH THE VAULT…" autocomplete="off">
+ </aside>
+
+ <section id="stage" aria-label="Console holograms">
+  <div class="beam"></div><div class="rings"></div>
+  <div id="ring"></div>
+  <div id="sigil"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div><div class="dia">◆</div></div>
+  <button id="enterPill"><span class="key">▶ ENTER</span><span id="enterCount">— GAMES</span><span class="sep"></span><span>HIDDEN RELICS</span></button>
+ </section>
+
+ <aside class="panel" id="nowPanel">
+  <div class="kicker">NOW SELECTED</div>
+  <h2 id="nowName">SUPER NINTENDO</h2>
+  <div class="sub" id="nowSub">ENTERTAINMENT SYSTEM</div>
+  <p class="desc" id="nowDesc"></p>
+  <div class="spec">
+   <div><div class="k">CPU</div><div class="v" id="nowCpu">16-BIT</div></div>
+   <div><div class="k">RELEASE</div><div class="v" id="nowYear">1991</div></div>
+   <div><div class="k">GENRE</div><div class="v">ALL</div></div>
+  </div>
+  <div class="thumbs" id="nowThumbs"></div>
+ </aside>
+
+ <aside class="panel" id="featPanel">
+  <div class="kicker">FEATURED REALM</div>
+  <h2 id="featName">SUPER NINTENDO</h2>
+  <div class="sub" id="featSub">CARTRIDGE ARCHIVE</div>
+  <div class="art"><img id="featArt" alt=""></div>
+  <div class="crt"><span>▶</span>&nbsp; 1080p • CRT FILTER</div>
+  <div class="rule"></div>
+  <ul>
+   <li>• <b id="featCount">— GAMES</b></li>
+   <li>• <b id="featFav">— FAVORITES</b></li>
+   <li>• <b id="featLast">LAST PLAYED —</b></li>
+  </ul>
+  <div class="rule"></div>
+  <div class="comp"><span>ART RESTORED</span><span id="featPct">—%</span></div>
+  <div class="compbar"><i id="featBar" style="width:0%"></i></div>
+ </aside>
+</main>
+
+<main id="gamesView">
+ <aside id="libCol">
+  <h3>SYSTEM LIBRARY</h3>
+  <div id="libLabel"></div>
+  <div id="sysList"></div>
+  <input class="searchbox" id="searchGames" placeholder="SEARCH ALL GAMES…" autocomplete="off">
+  <div class="quote">“Some games never die.<br>They wait in the dark.”</div>
+ </aside>
+
+ <section id="selCol">
+  <span class="kicker">— NOW SELECTED ◆ —</span>
+  <button id="selCard" aria-label="Play selected game">
+   <span class="peek prev" id="peekPrev"></span>
+   <span class="frame" id="selFrame"></span>
+   <span class="peek next" id="peekNext"></span>
+  </button>
+  <h2 id="selTitle">—</h2>
+  <div id="selMeta"></div>
+  <p id="selDesc"></p>
+ </section>
+
+ <section id="gridCol">
+  <div class="kicker" id="gridLabel">FLOATING RELICS</div>
+  <div id="grid"></div>
+ </section>
+
+ <aside class="panel" id="playPanel">
+  <div class="head"><span class="tag">GAMEPLAY</span><span class="sysyear" id="dSysYear">—</span></div>
+  <img id="dSnap" alt="">
+  <div class="thumbs" id="dThumbs"></div>
+  <div class="quote">“The night is eternal.<br>The whip never rests.”</div>
+  <div class="launchline" id="dMeta">ENTER / CLICK TO PLAY</div>
+ </aside>
+</main>
+
+<footer>
+ <div class="grp"><span id="counter"></span>
+  <span class="hint"><b>A</b>SELECT</span>
+  <span class="hint"><b class="red">B</b>BACK</span>
+  <span class="hint"><b>X</b>DETAILS</span>
+  <span class="hint"><b>Y</b>FAVORITE</span>
+ </div>
+ <div class="mid">◆ ◆ ◆</div>
+ <div class="grp">
+  <span class="hint">◀ ▶&nbsp; <span id="browseWhat">BROWSE CONSOLES</span></span>
+  <span class="hint">✜&nbsp; PRESS START TO BEGIN</span>
+ </div>
+</footer>
+
+<div id="msg" role="status"></div>
+
+<dialog id="cfg"><h2>YOUR GAME SERVER</h2>
+<p>Knightmare Arcade ships with no games. Point it at the server on <em>your</em> network that indexes <em>your</em> library.</p>
+<p><input id="serverUrl" placeholder="http://192.168.1.2:8790"></p>
+<p><button id="cfgSave">SAVE &amp; RELOAD</button> <button id="cfgCancel">CANCEL</button></p></dialog>
+
+<script>
+"use strict";
+const SYSTEMS=[
+ {id:'gb',name:'GAME BOY',short:'GAME BOY',img:'gb.svg',maker:'NINTENDO',year:'1989',cpu:'8-BIT',sub:'HANDHELD ARCHIVE',tag:'A pocket relic, still glowing in the dark.'},
+ {id:'nes',name:'NES',short:'NES',img:'nes.svg',maker:'NINTENDO',year:'1985',cpu:'8-BIT',sub:'ENTERTAINMENT SYSTEM',tag:'Where the legend first drew breath.'},
+ {id:'snes',name:'SUPER NINTENDO',short:'SNES',img:'snes.svg',maker:'NINTENDO',year:'1991',cpu:'16-BIT',sub:'ENTERTAINMENT SYSTEM',tag:'A 16-bit legend awakened.'},
+ {id:'megadrive',name:'GENESIS',short:'GENESIS',img:'megadrive.svg',maker:'SEGA',year:'1988',cpu:'16-BIT',sub:'MEGA DRIVE ARCHIVE',tag:'Blast processing, summoned from the crypt.'},
+ {id:'gba',name:'GAME BOY ADVANCE',short:'GBA',img:'gba.svg',maker:'NINTENDO',year:'2001',cpu:'32-BIT',sub:'HANDHELD ARCHIVE',tag:'The advance guard of the handheld dead.'},
+ {id:'n64',name:'NINTENDO 64',short:'N64',img:'n64.svg',maker:'NINTENDO',year:'1996',cpu:'64-BIT',sub:'CARTRIDGE ARCHIVE',tag:'Three dimensions, one haunted cartridge slot.'},
+ {id:'psx',name:'PLAYSTATION',short:'PLAYSTATION',img:'psx.svg',maker:'SONY',year:'1994',cpu:'32-BIT',sub:'DISC ARCHIVE',tag:'The disc that taught the dark to render.'},
+ {id:'Atari Jaguar',name:'ATARI JAGUAR',short:'JAGUAR',img:'jaguar.svg',maker:'ATARI',year:'1993',cpu:'64-BIT',sub:'CARTRIDGE ARCHIVE',tag:'The rarest beast in the vault.'}];
+const PICKS=/metroid|castlevania|mario|turtles|tmnt|zelda|mega ?man|contra|ninja gaiden|kirby|donkey kong/i;
+const PAGE=60;
+const params=new URLSearchParams(location.search);
+function defaultServer(){return location.protocol==='file:'?'http://192.168.1.2:8790':''}
+let server=(params.get('server')||localStorage.getItem('ka_server')||defaultServer()).replace(/\/$/,'');
+let games=[],art={},sel=2,view='home',current=[],page=0,focusIdx=0,auto=null,activeSys=null,viewLabel='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString();
+const sysOf=id=>SYSTEMS.find(s=>s.id===id)||{id:id,name:String(id).toUpperCase(),short:String(id).toUpperCase(),maker:'',year:'',cpu:'—',sub:'ARCHIVE',tag:''};
+const count=id=>games.filter(g=>g.system===id).length;
+const artFor=g=>art[g.system+'|'+g.file]||{};
+function artUrl(p){if(!p)return '';if(/^https?:\/\//i.test(p))return p;return server+'/'+String(p).replace(/^\//,'')}
+function msg(t,ms){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',ms||4200)}
+function recentList(){try{return JSON.parse(localStorage.getItem('ka_recent')||'[]')}catch(e){return[]}}
+function rememberRecent(g){
+ const r=recentList().filter(x=>!(x.system===g.system&&x.file===g.file));
+ r.unshift({system:g.system,file:g.file,title:g.title,at:Date.now()});
+ try{localStorage.setItem('ka_recent',JSON.stringify(r.slice(0,40)))}catch(e){}
+}
+function clock(){
+ const d=new Date();let h=d.getHours();const ap=h>=12?'PM':'AM';h=h%12||12;
+ $('clockT').textContent=h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap;
+ const days=['SUN','MON','TUE','WED','THU','FRI','SAT'],mos=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+ $('clockD').textContent=days[d.getDay()]+' • '+mos[d.getMonth()]+' '+d.getDate()+' • SECTOR VII';
+}
+clock();setInterval(clock,30000);
+
+async function load(){
+ const jobs=[fetch(server+'/api/index'),fetch(server+'/api/art')];
+ const res=await Promise.allSettled(jobs);
+ let ok=false;
+ if(res[0].status==='fulfilled'&&res[0].value.ok){try{games=await res[0].value.json();ok=true}catch(e){games=[]}}
+ else games=[];
+ if(res[1].status==='fulfilled'&&res[1].value.ok){try{art=await res[1].value.json()}catch(e){art={}}}
+ else art={};
+ if(!ok)msg('Cannot reach game server '+(server||'(same origin)')+' — set it under SETTINGS. Your games stay on your network; nothing is bundled.',7000);
+ buildRing();buildSysList();updateHome();
+ if(view==='games')renderPage(false);
+}
+
+/* ---------- home hologram carousel ---------- */
+function buildRing(){
+ const ring=$('ring');ring.innerHTML='';
+ SYSTEMS.forEach((s,i)=>{
+  const d=document.createElement('div');
+  d.className='sys';d.dataset.i=i;d.setAttribute('role','button');d.tabIndex=-1;
+  d.setAttribute('aria-label',s.name+', '+fmt(count(s.id))+' games');
+  d.innerHTML='<div class="holo"><img src="'+esc(s.img)+'" alt=""></div>'+
+   '<div class="name">'+esc(s.name)+'</div>'+
+   '<div class="meta">'+esc(s.maker)+' • '+esc(s.year)+' • '+fmt(count(s.id))+' GAMES</div>';
+  d.onclick=()=>{if(sel===i)openSystem(s.id);else rotateTo(i)};
+  ring.appendChild(d);
+ });
+ layoutRing();
+}
+function layoutRing(){
+ const n=SYSTEMS.length;
+ document.querySelectorAll('.sys').forEach((el,i)=>{
+  let off=i-sel;if(off>n/2)off-=n;if(off<-n/2)off+=n;
+  const a=Math.abs(off);
+  el.classList.toggle('sel',off===0);
+  el.style.zIndex=String(20-a);
+  el.style.opacity=a>2?'0':String(1-a*.38);
+  el.style.pointerEvents=a>2?'none':'auto';
+  el.style.transform='translate(-50%,-50%) translateX('+(off*14.6)+'vw) translateY('+(a*2.6)+'vh) scale('+(1-a*.36)+') rotateY('+(off*-20)+'deg)';
+ });
+}
+function rotateTo(i){sel=((i%SYSTEMS.length)+SYSTEMS.length)%SYSTEMS.length;layoutRing();updateHome();armAuto()}
+function rotate(dir){rotateTo(sel+dir)}
+function armAuto(){
+ clearInterval(auto);
+ auto=setInterval(()=>{
+  if(view!=='home'||document.hidden)return;
+  const ae=document.activeElement;
+  if(ae&&/^(BUTTON|INPUT)$/.test(ae.tagName))return;
+  if($('cfg').open)return;
+  sel=(sel+1)%SYSTEMS.length;layoutRing();updateHome();
+ },9000);
+}
+function firstBoxes(id,n){
+ const out=[];
+ for(const g of games){if(g.system!==id)continue;const a=artFor(g);if(a.box){out.push(a.box);if(out.length>=n)break}}
+ return out;
+}
+function updateHome(){
+ const s=SYSTEMS[sel],c=count(s.id);
+ const fav=games.filter(g=>g.system===s.id&&PICKS.test(g.title)).length;
+ const withArt=games.filter(g=>g.system===s.id&&artFor(g).box).length;
+ const pct=c?Math.round(withArt/c*100):0;
+ const last=recentList().find(r=>r.system===s.id);
+ $('nowName').textContent=s.name;$('nowSub').textContent=s.sub;
+ $('nowDesc').textContent=s.tag+' '+fmt(c)+' games restored from the dark.';
+ $('nowCpu').textContent=s.cpu;$('nowYear').textContent=s.year;
+ $('featName').textContent=s.name;$('featSub').textContent=s.sub;
+ $('featCount').textContent=fmt(c)+' GAMES';
+ $('featFav').textContent=fmt(fav)+' FAVORITES';
+ $('featLast').textContent=last?('LAST PLAYED '+new Date(last.at).toLocaleDateString()):'LAST PLAYED —';
+ $('featPct').textContent=pct+'%';$('featBar').style.width=pct+'%';
+ $('enterCount').textContent=fmt(c)+' GAMES';
+ const boxes=firstBoxes(s.id,3);
+ $('featArt').src=boxes.length?artUrl(boxes[0]):s.img;
+ $('nowThumbs').innerHTML=boxes.length
+  ?boxes.map(b=>'<img loading="lazy" src="'+esc(artUrl(b))+'" alt="">').join('')
+  :'<div class="ph">◈</div><div class="ph">◈</div><div class="ph">◈</div>';
+}
+
+/* ---------- games view ---------- */
+function buildSysList(){
+ const list=$('sysList');list.innerHTML='';
+ SYSTEMS.forEach(s=>{
+  const b=document.createElement('button');
+  b.dataset.sys=s.id;b.className=(activeSys===s.id?'on':'');
+  b.innerHTML='<span class="sn">'+esc(s.short)+'</span><span class="sc">'+fmt(count(s.id))+' GAMES</span>';
+  b.onclick=()=>openSystem(s.id);
+  list.appendChild(b);
+ });
+}
+function setNav(act){
+ document.querySelectorAll('#topNav button').forEach(b=>b.classList.toggle('on',b.dataset.act===act));
+}
+function showGames(list,label,opts){
+ opts=opts||{};
+ view='games';current=list;page=0;focusIdx=0;viewLabel=label;
+ activeSys=opts.sys||null;
+ $('homeView').style.display='none';$('gamesView').style.display='grid';
+ $('browseWhat').textContent='BROWSE GAMES';
+ setNav(opts.nav||'library');
+ $('libLabel').textContent=label+' • '+fmt(list.length)+' GAMES';
+ $('gridLabel').textContent=label;
+ buildSysList();renderPage(false);
+ if(opts.focusSearch){
+  const inp=$('searchGames');inp.value=opts.focusSearch;inp.focus();
+  try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}
+ }else{
+  const first=$('grid').querySelector('.card');
+  if(first)first.focus();else $('searchGames').focus();
+ }
+}
+function openSystem(id){const s=sysOf(id);sel=SYSTEMS.findIndex(x=>x.id===id);if(sel<0)sel=0;
+ showGames(games.filter(g=>g.system===id),s.name,{sys:id})}
+function openAll(){showGames(games.slice(),'ALL GAMES')}
+function openPicks(){showGames(games.filter(g=>PICKS.test(g.title)),'★ KNIGHTMARE PICKS',{nav:'collections'})}
+function openRecent(){
+ const byKey={};games.forEach(g=>byKey[g.system+'|'+g.file]=g);
+ const list=recentList().map(r=>byKey[r.system+'|'+r.file]||r);
+ showGames(list,'RECENTLY PLAYED',{nav:'playlist'});
+}
+function openOrigins(){showGames(games.filter(g=>['nes','gb','Atari Jaguar'].indexOf(g.system)>=0),'ARCADE ORIGINS')}
+function coverHTML(g,cls){
+ const a=artFor(g);
+ return a.box?'<img class="'+(cls||'')+'" loading="lazy" decoding="async" src="'+esc(artUrl(a.box))+'" alt="">'
+             :'<div class="ph">◈</div>';
+}
+function renderPage(keepFocus){
+ const grid=$('grid');grid.innerHTML='';
+ const slice=current.slice(0,(page+1)*PAGE);
+ if(!slice.length){
+  grid.innerHTML='<div id="emptyMsg">NOTHING STIRS IN THE DARK.<br>NO GAMES HERE — CHECK THE SERVER UNDER SETTINGS.</div>';
+  selectGame(null,0);return;
+ }
+ slice.forEach((g,i)=>{
+  const b=document.createElement('button');
+  b.className='card'+(i===focusIdx?' sel':'');b.dataset.i=i;
+  b.innerHTML=coverHTML(g)+'<div class="t">'+esc(g.title)+'</div>';
+  b.addEventListener('focus',()=>selectGame(g,i));
+  b.addEventListener('mouseenter',()=>selectGame(g,i));
+  b.onclick=()=>launch(g);
+  grid.appendChild(b);
+ });
+ if(current.length>slice.length){
+  const more=document.createElement('button');more.id='moreBtn';
+  more.textContent='LOAD MORE RELICS… ('+fmt(current.length-slice.length)+' REMAIN)';
+  more.onclick=()=>{page++;renderPage(true);focusCard(Math.min(focusIdx,current.length-1))};
+  grid.appendChild(more);
+ }
+ selectGame(current[Math.min(focusIdx,current.length-1)],Math.min(focusIdx,current.length-1));
+ if(keepFocus)focusCard(focusIdx);
+}
+function focusCard(i){
+ if(i>=(page+1)*PAGE&&i<current.length){page=Math.floor(i/PAGE);renderPage(false)}
+ const cards=$('grid').querySelectorAll('.card');
+ const el=cards[Math.max(0,Math.min(i,cards.length-1))];
+ if(el){el.focus();el.scrollIntoView({block:'nearest'})}
+}
+function peek(el,g){
+ el.innerHTML=g?coverHTML(g):'';
+ el.style.display=g?'block':'none';
+}
+function selectGame(g,i){
+ focusIdx=i;
+ document.querySelectorAll('#grid .card').forEach((el,j)=>el.classList.toggle('sel',j===i));
+ $('counter').textContent=current.length?((i+1<10?'0':'')+(i+1)+' / '+fmt(current.length)):'';
+ if(!g){
+  $('selFrame').innerHTML='<div class="ph">◈</div>';$('selTitle').textContent='—';
+  $('selMeta').innerHTML='';$('selDesc').textContent='';
+  $('dSnap').removeAttribute('src');$('dThumbs').innerHTML='';
+  $('dSysYear').textContent='—';$('dMeta').textContent='ENTER / CLICK TO PLAY';
+  peek($('peekPrev'),null);peek($('peekNext'),null);return;
+ }
+ const s=sysOf(g.system),a=artFor(g);
+ $('selFrame').innerHTML=coverHTML(g,'cover');
+ $('selTitle').textContent=g.title;
+ const size=g.size?(g.size>=1048576?(g.size/1048576).toFixed(1)+' MB':Math.round(g.size/1024)+' KB'):'';
+ $('selMeta').innerHTML='<span>'+esc(s.name)+'</span>'+(s.year?'<span>'+esc(s.year)+'</span>':'')+
+  (size?'<span>'+esc(size)+'</span>':'')+'<span>'+(a.box?'BOX RESTORED':'NO BOX ART')+'</span>';
+ $('selDesc').textContent='Restored from the archive and waiting in the dark. '+
+  (a.snap?'Gameplay sighted at right. ':'')+'Press Enter, and the realm opens.';
+ const snap=a.snap||a.box;
+ if(snap)$('dSnap').src=artUrl(snap);else $('dSnap').removeAttribute('src');
+ $('dSnap').style.display=snap?'block':'none';
+ $('dThumbs').innerHTML=[a.snap,a.box].filter(Boolean)
+  .map(p=>'<img loading="lazy" src="'+esc(artUrl(p))+'" alt="">').join('');
+ $('dSysYear').textContent=s.short+(s.year?' • '+s.year:'');
+ $('dMeta').textContent=s.name+(size?' • '+size:'')+' • ENTER / CLICK TO PLAY';
+ peek($('peekPrev'),current[i-1]);peek($('peekNext'),current[i+1]);
+}
+async function launch(g){
+ if(!g)return;
+ msg('Summoning '+g.title+'…',15000);
+ try{
+  const r=await fetch(server+'/api/launch',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({system:g.system,file:g.file})});
+  const j=await r.json();
+  if(j.ok)rememberRecent(g);
+  msg(j.ok?('▶ '+g.title+' launched'+(j.core_hint?' · core: '+j.core_hint:''))
+          :('Failed: '+(j.error||'unknown error')));
+ }catch(e){msg('Launch failed: cannot reach server')}
+}
+function goHome(){
+ view='home';activeSys=null;
+ $('gamesView').style.display='none';$('homeView').style.display='block';
+ $('browseWhat').textContent='BROWSE CONSOLES';$('counter').textContent='';
+ setNav('explore');layoutRing();updateHome();armAuto();
+}
+
+/* ---------- actions: nav, rail, search, server ---------- */
+function act(a){
+ if(a==='explore'||a==='consoles')goHome();
+ else if(a==='library'||a==='games')openAll();
+ else if(a==='collections'||a==='favorites')openPicks();
+ else if(a==='playlist'||a==='recent')openRecent();
+ else if(a==='origins')openOrigins();
+ else if(a==='vault'){openAll();$('searchGames').focus()}
+ else if(a==='settings')openCfg();
+}
+document.querySelectorAll('#topNav button,#rail button').forEach(b=>{
+ b.onclick=()=>{
+  if(b.parentElement.id==='rail')
+   document.querySelectorAll('#rail button').forEach(x=>x.classList.toggle('on',x===b));
+  act(b.dataset.act);
+ };
+});
+$('enterPill').onclick=()=>openSystem(SYSTEMS[sel].id);
+$('selCard').onclick=e=>{
+ if(e.target.closest&&e.target.closest('#peekPrev'))focusCard(Math.max(focusIdx-1,0));
+ else if(e.target.closest&&e.target.closest('#peekNext'))focusCard(Math.min(focusIdx+1,current.length-1));
+ else launch(current[focusIdx]);
+};
+let searchTimer=null;
+function onSearch(e){
+ const q=e.target.value.trim().toLowerCase();
+ clearTimeout(searchTimer);
+ searchTimer=setTimeout(()=>{
+  if(q.length>1){
+   const fromHome=(view==='home');
+   showGames(games.filter(g=>g.title.toLowerCase().includes(q)),'SEARCH',
+     fromHome?{focusSearch:e.target.value}:{});
+   if(!fromHome){const inp=$('searchGames');if(document.activeElement!==inp&&e.target.id==='searchHome')inp.focus()}
+  }
+ },180);
+}
+$('searchHome').addEventListener('input',onSearch);
+$('searchGames').addEventListener('input',onSearch);
+function openCfg(){
+ $('serverUrl').value=server;
+ const d=$('cfg');
+ try{d.showModal()}catch(e){d.setAttribute('open','')}
+ setTimeout(()=>$('serverUrl').focus(),30);
+}
+function closeCfg(){const d=$('cfg');try{d.close()}catch(e){d.removeAttribute('open')}}
+$('cfgCancel').onclick=closeCfg;
+$('cfgSave').onclick=()=>{
+ server=$('serverUrl').value.trim().replace(/\/$/,'');
+ if(server)localStorage.setItem('ka_server',server);
+ else{localStorage.removeItem('ka_server');server=defaultServer()}
+ closeCfg();goHome();load();
+};
+
+/* ---------- remote / keyboard ---------- */
+function cycleFocus(dir,selector){
+ const els=[].slice.call(document.querySelectorAll(selector))
+  .filter(el=>el.offsetParent!==null);
+ if(!els.length)return;
+ const i=els.indexOf(document.activeElement);
+ els[(i+dir+els.length)%els.length].focus();
+}
+function gridCols(){
+ const cs=getComputedStyle($('grid')).gridTemplateColumns;
+ return Math.max(1,cs.split(' ').filter(Boolean).length);
+}
+document.addEventListener('keydown',e=>{
+ if($('cfg').open)return;
+ const ae=document.activeElement;
+ const inInput=ae&&ae.tagName==='INPUT';
+ if(e.key==='Escape'){
+  if(inInput){ae.blur();if(view==='games')goHome()}
+  else if(view==='games')goHome();
+  return;
+ }
+ if(inInput)return;
+ if(view==='home'){
+  if(e.key==='ArrowLeft'){e.preventDefault();rotate(-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault();rotate(1)}
+  else if(e.key==='ArrowDown'){e.preventDefault();cycleFocus(1,'#topNav button,#rail button,#enterPill')}
+  else if(e.key==='ArrowUp'){e.preventDefault();cycleFocus(-1,'#topNav button,#rail button,#enterPill')}
+  else if(e.key==='Enter'&&!(ae&&ae.tagName==='BUTTON'))openSystem(SYSTEMS[sel].id);
+  return;
+ }
+ /* games view */
+ const card=ae&&ae.classList&&ae.classList.contains('card')?ae:null;
+ const sysBtn=ae&&ae.parentElement&&ae.parentElement.id==='sysList'?ae:null;
+ if(e.key==='ArrowRight'){
+  e.preventDefault();
+  if(sysBtn)focusCard(focusIdx);
+  else if(card)focusCard(Math.min(focusIdx+1,current.length-1));
+  else focusCard(focusIdx);
+ }else if(e.key==='ArrowLeft'){
+  e.preventDefault();
+  if(card&&focusIdx%gridCols()===0){
+   const t=document.querySelector('#sysList button.on')||document.querySelector('#sysList button');
+   if(t)t.focus();
+  }else if(card)focusCard(Math.max(focusIdx-1,0));
+ }else if(e.key==='ArrowDown'){
+  e.preventDefault();
+  if(sysBtn){const n=sysBtn.nextElementSibling;if(n)n.focus();else $('searchGames').focus()}
+  else if(card)focusCard(Math.min(focusIdx+gridCols(),current.length-1));
+  else cycleFocus(1,'#topNav button,#sysList button,#searchGames,#selCard');
+ }else if(e.key==='ArrowUp'){
+  e.preventDefault();
+  if(sysBtn){const p=sysBtn.previousElementSibling;if(p)p.focus();else cycleFocus(-1,'#topNav button')}
+  else if(card){
+   if(focusIdx<gridCols())cycleFocus(1,'#topNav button');
+   else focusCard(focusIdx-gridCols());
+  }else cycleFocus(-1,'#topNav button,#sysList button,#searchGames,#selCard');
+ }else if(e.key==='PageDown'){
+  e.preventDefault();
+  if((page+1)*PAGE<current.length){page++;renderPage(false);focusCard(focusIdx)}
+ }else if(e.key==='Enter'&&!(ae&&ae.tagName==='BUTTON')){
+  launch(current[focusIdx]);
+ }
+});
+$('grid').addEventListener('scroll',function(){
+ if(this.scrollTop+this.clientHeight>this.scrollHeight-240&&(page+1)*PAGE<current.length){
+  page++;const keep=document.activeElement;renderPage(false);
+  if(keep&&keep.classList.contains('card'))focusCard(focusIdx);
+ }
+});
+buildRing();buildSysList();updateHome();armAuto();
+load();
+</script></body></html>
