@@ -1,3 +1,5 @@
+permissions:
+  contents: write
 name: Build Knightmare Arcade
 on:
   push: { branches: [main] }
@@ -20,6 +22,16 @@ jobs:
         run: |
           gradle wrapper --gradle-version 8.7 || true
           ./gradlew assembleDebug --stacktrace 2>&1 | tee /tmp/build.log; exit ${PIPESTATUS[0]}
+      - name: Publish failure log
+        if: failure()
+        run: |
+          tail -c 60000 /tmp/build.log > build-failure.log
+          git config user.name ci; git config user.email ci@ci
+          git checkout --orphan ci-logs
+          git rm -rf . >/dev/null 2>&1 || true
+          git add -f build-failure.log
+          git commit -m "build failure log"
+          git push -f origin ci-logs
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
