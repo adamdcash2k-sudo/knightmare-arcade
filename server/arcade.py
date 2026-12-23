@@ -12,8 +12,8 @@ CORES = {"gb":"Gambatte","nes":"FCEUmm","snes":"Snes9x - Current","megadrive":"G
 CORE_SO = {"gb":"gambatte_libretro_android.so","nes":"fceumm_libretro_android.so","snes":"snes9x_libretro_android.so","megadrive":"genesis_plus_gx_libretro_android.so","gba":"mgba_libretro_android.so","n64":"mupen64plus_next_gles3_libretro_android.so","psx":"pcsx_rearmed_libretro_android.so","Atari Jaguar":"virtualjaguar_libretro_android.so"}
 CORE_DIR = "/data/data/com.retroarch.ra32/cores/"
 
-def adb(*args, timeout=120):
-    return subprocess.run([ADB,"-s",STICK,*args],capture_output=True,text=True,timeout=timeout)
+def adb(*args, timeout=120, stick=None):
+    return subprocess.run([ADB,"-s",stick or STICK,*args],capture_output=True,text=True,timeout=timeout)
 
 def log(msg):
     try:
@@ -21,24 +21,25 @@ def log(msg):
             f.write(datetime.datetime.now().isoformat()+" "+msg+"\n")
     except Exception: pass
 
-def launch(system, file):
+def launch(system, file, client_ip=None):
+    stick=(client_ip+":5555") if client_ip and client_ip not in ("127.0.0.1","::1") else STICK
     log(f"launch system={system} file={file}")
     src = os.path.join(NAS, system, file)
     if not os.path.isfile(src):
         log("FAIL nas unreachable "+src)
         return {"ok":False,"error":"ROM not reachable on NAS: "+src}
-    c = subprocess.run([ADB,"connect",STICK],capture_output=True,text=True,timeout=30)
-    adb("shell","mkdir -p /sdcard/ROMs/temp && rm -f /sdcard/ROMs/temp/*")
-    r = adb("push",src,"/sdcard/ROMs/temp/",timeout=600)
+    c = subprocess.run([ADB,"connect",stick],capture_output=True,text=True,timeout=30)
+    adb("shell","mkdir -p /sdcard/ROMs/temp && rm -f /sdcard/ROMs/temp/*",stick=stick)
+    r = adb("push",src,"/sdcard/ROMs/temp/",timeout=600,stick=stick)
     if r.returncode != 0:
         err="ADB push failed: "+((r.stderr or "")+(r.stdout or ""))[-400:]
         log("FAIL "+err); return {"ok":False,"error":err}
     rom = "/sdcard/ROMs/temp/"+file
     # device shell splits on spaces/brackets: single-quote the ROM path
     rom_q = "'" + rom.replace("'","'\\''") + "'"
-    adb("shell","am","force-stop","com.retroarch.ra32")
+    adb("shell","am","force-stop","com.retroarch.ra32",stick=stick)
     core = CORE_DIR + CORE_SO.get(system,"")
-    r = adb("shell","am","start","-n","com.retroarch.ra32/com.retroarch.browser.retroactivity.RetroActivityFuture","--es","ROM",rom_q,"--es","LIBRETRO",core,"--es","CONFIGFILE","/sdcard/Android/data/com.retroarch.ra32/files/retroarch.cfg","--es","QUITFOCUS","com.knightmare.arcade/com.knightmare.arcade.MainActivity")
+    r = adb("shell","am","start","-n","com.retroarch.ra32/com.retroarch.browser.retroactivity.RetroActivityFuture","--es","ROM",rom_q,"--es","LIBRETRO",core,"--es","CONFIGFILE","/sdcard/Android/data/com.retroarch.ra32/files/retroarch.cfg","--es","QUITFOCUS","com.knightmare.arcade/com.knightmare.arcade.MainActivity",stick=stick)
     out=((r.stdout or "")+(r.stderr or ""))[-400:]
     log(f"am start rc={r.returncode} out={out}")
     if r.returncode != 0 or "Error" in out:
@@ -88,7 +89,7 @@ class H(BaseHTTPRequestHandler):
         # validate against index - no arbitrary paths
         games=json.load(open(INDEX))
         match=[g for g in games if g["system"]==req.get("system") and g["file"]==req.get("file")]
-        res=launch(req["system"],req["file"]) if match else {"ok":False,"error":"not in index"}
+        res=launch(req["system"],req["file"],self.client_address[0]) if match else {"ok":False,"error":"not in index"}
         body=json.dumps(res).encode()
         self.send_response(200);self.send_header("Content-Type","application/json");self.end_headers();self.wfile.write(body)
 
