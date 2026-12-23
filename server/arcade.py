@@ -72,7 +72,7 @@ class H(BaseHTTPRequestHandler):
             rel=urllib.parse.unquote(p.lstrip("/"))
             full=os.path.normpath(os.path.join(BASE,rel))
             if full.startswith(BASE) and os.path.isfile(full):
-                ctype="image/png" if full.endswith(".png") else "image/jpeg" if full.endswith(".jpg") else "image/svg+xml"
+                ctype="image/png" if full.endswith(".png") else "image/webp" if full.endswith(".webp") else "image/jpeg" if full.endswith((".jpg",".jpeg")) else "image/svg+xml"
                 data=open(full,'rb').read()
                 self.send_response(200);self.send_header("Content-Type",ctype);self.send_header("Content-Length",str(len(data)));self.send_header("Cache-Control","public, max-age=86400");self.end_headers();self.wfile.write(data)
             else: self.send_response(404);self.end_headers()
