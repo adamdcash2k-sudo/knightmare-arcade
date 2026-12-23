@@ -6,8 +6,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 BASE = os.path.dirname(os.path.abspath(__file__))
 INDEX = os.path.join(BASE, "index.json")
 ADB = os.environ.get("ARCADE_ADB", r"C:\Users\Adam\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools\adb.exe")
-STICK = os.environ.get("ARCADE_STICK","192.168.1.140:5555")
-NAS = os.environ.get("ARCADE_NAS", r"\\192.168.1.3\Entrance\Games\Retropie\roms")
+STICK = "192.168.1.140:5555"
+NAS = r"\\192.168.1.3\Entrance\Games\Retropie\roms"
 CORES = {"gb":"Gambatte","nes":"FCEUmm","snes":"Snes9x - Current","megadrive":"Genesis Plus GX","gba":"mGBA","n64":"Mupen64Plus-Next","psx":"PCSX ReARMed","Atari Jaguar":"Virtual Jaguar"}
 CORE_SO = {"gb":"gambatte_libretro_android.so","nes":"fceumm_libretro_android.so","snes":"snes9x_libretro_android.so","megadrive":"genesis_plus_gx_libretro_android.so","gba":"mgba_libretro_android.so","n64":"mupen64plus_next_gles3_libretro_android.so","psx":"pcsx_rearmed_libretro_android.so","Atari Jaguar":"virtualjaguar_libretro_android.so"}
 CORE_DIR = "/data/data/com.retroarch.ra32/cores/"
@@ -38,7 +38,7 @@ def launch(system, file):
     rom_q = "'" + rom.replace("'","'\\''") + "'"
     adb("shell","am","force-stop","com.retroarch.ra32")
     core = CORE_DIR + CORE_SO.get(system,"")
-    r = adb("shell","am","start","-n","com.retroarch.ra32/com.retroarch.browser.retroactivity.RetroActivityFuture","--es","ROM",rom_q,"--es","LIBRETRO",core,"--es","CONFIGFILE","/sdcard/Android/data/com.retroarch.ra32/files/retroarch.cfg")
+    r = adb("shell","am","start","-n","com.retroarch.ra32/com.retroarch.browser.retroactivity.RetroActivityFuture","--es","ROM",rom_q,"--es","LIBRETRO",core,"--es","CONFIGFILE","/sdcard/Android/data/com.retroarch.ra32/files/retroarch.cfg","--es","QUITFOCUS","com.knightmare.arcade/com.knightmare.arcade.MainActivity")
     out=((r.stdout or "")+(r.stderr or ""))[-400:]
     log(f"am start rc={r.returncode} out={out}")
     if r.returncode != 0 or "Error" in out:

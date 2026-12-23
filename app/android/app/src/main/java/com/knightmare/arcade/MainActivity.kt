@@ -35,6 +35,20 @@ class MainActivity : Activity() {
         web.requestFocus()
     }
 
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val mapped = when (event.keyCode) {
+            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START,
+            KeyEvent.KEYCODE_DPAD_CENTER -> KeyEvent.KEYCODE_ENTER
+            KeyEvent.KEYCODE_BUTTON_B -> KeyEvent.KEYCODE_ESCAPE
+            else -> event.keyCode
+        }
+        if (mapped != event.keyCode) {
+            val e = KeyEvent(event.downTime, event.eventTime, event.action, mapped, event.repeatCount)
+            web.dispatchKeyEvent(e); return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         // D-pad / Enter / Back flow into the web UI's keyboard handlers.
         if (keyCode == KeyEvent.KEYCODE_BACK && web.canGoBack()) {

@@ -657,7 +657,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight'){e.preventDefault();rotate(1)}
   else if(e.key==='ArrowDown'){e.preventDefault();cycleFocus(1,'#topNav button,#rail button,#enterPill')}
   else if(e.key==='ArrowUp'){e.preventDefault();cycleFocus(-1,'#topNav button,#rail button,#enterPill')}
-  else if(e.key==='Enter'&&!(ae&&ae.tagName==='BUTTON'))openSystem(SYSTEMS[sel].id);
+  else if(e.key==='Enter'){if(ae&&ae.tagName==='BUTTON')ae.click();else openSystem(SYSTEMS[sel].id)}
   return;
  }
  /* games view */
@@ -689,8 +689,10 @@ document.addEventListener('keydown',e=>{
  }else if(e.key==='PageDown'){
   e.preventDefault();
   if((page+1)*PAGE<current.length){page++;renderPage(false);focusCard(focusIdx)}
- }else if(e.key==='Enter'&&!(ae&&ae.tagName==='BUTTON')){
-  launch(current[focusIdx]);
+ }else if(e.key==='Enter'){
+  if(card)launch(current[focusIdx]);
+  else if(ae&&ae.tagName==='BUTTON')ae.click();
+  else launch(current[focusIdx]);
  }
 });
 $('grid').addEventListener('scroll',function(){
