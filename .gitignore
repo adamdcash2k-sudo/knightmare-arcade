@@ -9,7 +9,12 @@
 *.bin
 *.cue
 *.chd
-art/
+/art/
+server/art/
+!app/ui/art/
+!app/ui/art/**
+!app/android/app/src/main/assets/ui/art/
+!app/android/app/src/main/assets/ui/art/**
 index.json
 art.json
 *.keystore
