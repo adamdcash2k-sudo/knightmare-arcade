@@ -13,7 +13,9 @@ import android.webkit.WebViewClient
  * Knightmare Arcade shell: hosts the shared web UI (assets/ui) fullscreen.
  * The UI talks to the user's own game server (BYO library, set in ⚙ Server).
  * Game launch is delegated to the server today (ADB/intent path proven on
- * Fire TV); native RetroArch intent bridge is the next milestone.
+ * Fire TV); native RetroArch intent bridge is the next milestone. M1 adds the
+ * Settings/Cores manager (CoreManager.kt) downloading libretro cores
+ * from the buildbot into app-private storage.
  */
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -27,6 +29,11 @@ class MainActivity : Activity() {
             settings.mediaPlaybackRequiresUserGesture = false
             webViewClient = WebViewClient()
             webChromeClient = WebChromeClient()
+            // M1 core manager bridge: window.KnightmareCores (docs/CORE-BRIDGE.md).
+            // Only the bundled local UI is ever loaded, so the bridge is not
+            // exposed to remote pages; keep it that way if remote UI loading
+            // is ever added (gate on origin first).
+            addJavascriptInterface(CoreManager(this@MainActivity, this), "KnightmareCores")
             isFocusable = true
             isFocusableInTouchMode = true
             loadUrl("file:///android_asset/ui/index.html")

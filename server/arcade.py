@@ -6,11 +6,45 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 BASE = os.path.dirname(os.path.abspath(__file__))
 INDEX = os.path.join(BASE, "index.json")
 ADB = os.environ.get("ARCADE_ADB", r"C:\Users\Adam\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools\adb.exe")
-STICK = "192.168.1.140:5555"
-NAS = r"\\192.168.1.3\Entrance\Games\Retropie\roms"
+STICK = os.environ.get("ARCADE_STICK","192.168.1.140:5555")
+NAS = os.environ.get("ARCADE_NAS", r"\\192.168.1.3\Entrance\Games\Retropie\roms")
 CORES = {"gb":"Gambatte","nes":"FCEUmm","snes":"Snes9x - Current","megadrive":"Genesis Plus GX","gba":"mGBA","n64":"Mupen64Plus-Next","psx":"PCSX ReARMed","Atari Jaguar":"Virtual Jaguar"}
 CORE_SO = {"gb":"gambatte_libretro_android.so","nes":"fceumm_libretro_android.so","snes":"snes9x_libretro_android.so","megadrive":"genesis_plus_gx_libretro_android.so","gba":"mgba_libretro_android.so","n64":"mupen64plus_next_gles3_libretro_android.so","psx":"pcsx_rearmed_libretro_android.so","Atari Jaguar":"virtualjaguar_libretro_android.so"}
 CORE_DIR = "/data/data/com.retroarch.ra32/cores/"
+# M1 core manager catalog — mirrors app/ui CORES and CoreManager.kt.
+# Filenames verified 2026-12-23 on buildbot.libretro.com nightly android
+# latest (armeabi-v7a + arm64-v8a). Beetle PSX ships as mednafen_psx.
+CORE_CATALOG = [
+ {"system":"snes","id":"snes9x","name":"Snes9x","file":"snes9x_libretro_android.so","recommended":True},
+ {"system":"snes","id":"bsnes","name":"bsnes","file":"bsnes_libretro_android.so","recommended":False},
+ {"system":"nes","id":"fceumm","name":"FCEUmm","file":"fceumm_libretro_android.so","recommended":True},
+ {"system":"nes","id":"nestopia","name":"Nestopia","file":"nestopia_libretro_android.so","recommended":False},
+ {"system":"nes","id":"mesen","name":"Mesen","file":"mesen_libretro_android.so","recommended":False},
+ {"system":"gb","id":"gambatte","name":"Gambatte","file":"gambatte_libretro_android.so","recommended":True},
+ {"system":"gb","id":"sameboy","name":"SameBoy","file":"sameboy_libretro_android.so","recommended":False},
+ {"system":"gba","id":"mgba","name":"mGBA","file":"mgba_libretro_android.so","recommended":True},
+ {"system":"gba","id":"vbam","name":"VBA-M","file":"vbam_libretro_android.so","recommended":False},
+ {"system":"megadrive","id":"genesis_plus_gx","name":"Genesis Plus GX","file":"genesis_plus_gx_libretro_android.so","recommended":True},
+ {"system":"megadrive","id":"picodrive","name":"PicoDrive","file":"picodrive_libretro_android.so","recommended":False},
+ {"system":"n64","id":"mupen64plus_next_gles3","name":"Mupen64Plus-Next","file":"mupen64plus_next_gles3_libretro_android.so","recommended":True},
+ {"system":"n64","id":"parallel_n64","name":"ParaLLEl N64","file":"parallel_n64_libretro_android.so","recommended":False},
+ {"system":"psx","id":"pcsx_rearmed","name":"PCSX ReARMed","file":"pcsx_rearmed_libretro_android.so","recommended":True},
+ {"system":"psx","id":"mednafen_psx","name":"Beetle PSX","file":"mednafen_psx_libretro_android.so","recommended":False},
+ {"system":"Atari Jaguar","id":"virtualjaguar","name":"Virtual Jaguar","file":"virtualjaguar_libretro_android.so","recommended":True},
+]
+BUILDBOT = "https://buildbot.libretro.com/nightly/android/latest/{abi}/{file}.zip"
+def cores_payload():
+    # Server cannot see inside the TV app's private storage (and must not
+    # poke the TVs), so install state is honestly unknown here; the
+    # Android bridge (window.KnightmareCores) is the source of truth.
+    return {"ok":True,"source":"server","bridge":False,
+            "note":"Install state unknown in browser mode; manage cores in the Arcade app on the TV.",
+            "buildbot":BUILDBOT,
+            "cores":[dict(c,installed=None,version=None,
+                          url_v7=BUILDBOT.format(abi="armeabi-v7a",file=c["file"]),
+                          url_arm64=BUILDBOT.format(abi="arm64-v8a",file=c["file"]))
+                     for c in CORE_CATALOG]}
+
 
 def adb(*args, timeout=120, stick=None):
     return subprocess.run([ADB,"-s",stick or STICK,*args],capture_output=True,text=True,timeout=timeout)
@@ -21,7 +55,7 @@ def log(msg):
             f.write(datetime.datetime.now().isoformat()+" "+msg+"\n")
     except Exception: pass
 
-def launch(system, file, client_ip=None):
+def launch(system, file, client_ip=None, core_file=None):
     stick=(client_ip+":5555") if client_ip and client_ip not in ("127.0.0.1","::1") else STICK
     log(f"launch system={system} file={file}")
     src = os.path.join(NAS, system, file)
@@ -38,13 +72,15 @@ def launch(system, file, client_ip=None):
     # device shell splits on spaces/brackets: single-quote the ROM path
     rom_q = "'" + rom.replace("'","'\\''") + "'"
     adb("shell","am","force-stop","com.retroarch.ra32",stick=stick)
-    core = CORE_DIR + CORE_SO.get(system,"")
+    allowed = {c["file"] for c in CORE_CATALOG if c["system"]==system}
+    chosen = core_file if core_file in allowed else CORE_SO.get(system,"")
+    core = CORE_DIR + chosen
     r = adb("shell","am","start","-n","com.retroarch.ra32/com.retroarch.browser.retroactivity.RetroActivityFuture","--es","ROM",rom_q,"--es","LIBRETRO",core,"--es","CONFIGFILE","/sdcard/Android/data/com.retroarch.ra32/files/retroarch.cfg","--es","QUITFOCUS","com.knightmare.arcade/com.knightmare.arcade.MainActivity",stick=stick)
     out=((r.stdout or "")+(r.stderr or ""))[-400:]
     log(f"am start rc={r.returncode} out={out}")
     if r.returncode != 0 or "Error" in out:
         return {"ok":False,"error":"RetroArch start failed (rc=%s): %s"%(r.returncode,out),"rom":rom}
-    return {"ok":True,"error":"","rom":rom,"core_hint":CORES.get(system,""),"out":out}
+    return {"ok":True,"error":"","rom":rom,"core_hint":next((c["name"] for c in CORE_CATALOG if c["file"]==chosen),CORES.get(system,"")),"out":out}
 
 class H(BaseHTTPRequestHandler):
     def log_message(self,*a): pass
@@ -77,19 +113,26 @@ class H(BaseHTTPRequestHandler):
                 data=open(full,'rb').read()
                 self.send_response(200);self.send_header("Content-Type",ctype);self.send_header("Content-Length",str(len(data)));self.send_header("Cache-Control","public, max-age=86400");self.end_headers();self.wfile.write(data)
             else: self.send_response(404);self.end_headers()
+        elif p=="/api/cores":
+            body=json.dumps(cores_payload()).encode()
+            self.send_response(200);self.send_header("Content-Type","application/json");self.end_headers();self.wfile.write(body)
         elif p=="/api/health":
             body=json.dumps({"ok":True,"games":len(json.load(open(INDEX)))}).encode()
             self.send_response(200);self.send_header("Content-Type","application/json");self.end_headers();self.wfile.write(body)
         else: self.send_response(404);self.end_headers()
     def do_POST(self):
-        if urllib.parse.urlparse(self.path).path!="/api/launch":
+        path=urllib.parse.urlparse(self.path).path
+        if path in ("/api/cores/download","/api/cores/remove","/api/cores/update"):
+            body=json.dumps({"ok":False,"bridge":False,"error":"Core install/remove runs in the Arcade app on the TV (native bridge), not the server."}).encode()
+            self.send_response(501);self.send_header("Content-Type","application/json");self.end_headers();self.wfile.write(body);return
+        if path!="/api/launch":
             self.send_response(404);self.end_headers();return
         n=int(self.headers.get("Content-Length",0))
         req=json.loads(self.rfile.read(n) or b"{}")
         # validate against index - no arbitrary paths
         games=json.load(open(INDEX))
         match=[g for g in games if g["system"]==req.get("system") and g["file"]==req.get("file")]
-        res=launch(req["system"],req["file"],self.client_address[0]) if match else {"ok":False,"error":"not in index"}
+        res=launch(req["system"],req["file"],self.client_address[0],req.get("core")) if match else {"ok":False,"error":"not in index"}
         body=json.dumps(res).encode()
         self.send_response(200);self.send_header("Content-Type","application/json");self.end_headers();self.wfile.write(body)
 
