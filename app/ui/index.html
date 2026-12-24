@@ -15,6 +15,13 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:1px so
 .arches{display:none}
 body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(5,3,4,.38),rgba(5,3,4,.12) 40%,rgba(5,3,4,.62));pointer-events:none;z-index:0}
 header,main,footer{position:relative;z-index:5}
+/* TV overscan safe area (Sharp etc.): keep UI inside 94% */
+header{padding-left:4.6vw!important;padding-right:4.6vw!important;padding-top:3.6vh!important}
+#gamesView,#settingsView{padding-left:4.6vw!important;padding-right:4.6vw!important}
+footer{padding-left:4.6vw!important;padding-right:4.6vw!important;padding-bottom:2.2vh}
+#homeView .rail{left:4.6vw}
+#cfgStatus.ok{color:#ffb3ba}#cfgStatus.bad{color:var(--bright)}
+dialog button:disabled{opacity:.55}
 .glowtop{position:fixed;left:50%;top:-18vh;width:70vw;height:55vh;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(193,18,31,.17),transparent 65%);pointer-events:none}
 .floor{position:fixed;left:0;right:0;bottom:0;height:26vh;background:linear-gradient(180deg,transparent,rgba(92,6,13,.28) 55%,#000 100%),radial-gradient(ellipse 55% 90% at 50% 0%,rgba(255,36,56,.16),transparent 70%);pointer-events:none}
 .fog{position:fixed;width:65vw;height:20vh;border-radius:50%;filter:blur(38px);background:radial-gradient(ellipse,rgba(190,170,160,.13),transparent 70%);pointer-events:none;animation:drift 16s ease-in-out infinite alternate}
@@ -861,16 +868,18 @@ function closeCfg(){const d=$('cfg');try{d.close()}catch(e){d.removeAttribute('o
 $('cfgCancel').onclick=closeCfg;
 $('cfgTest').onclick=async()=>{
  const base=$('serverUrl').value.trim().replace(/\/$/,'');
- const st=$('cfgStatus');
- if(!base){st.textContent='Enter the server address first — e.g. http://192.168.1.2:8790';return}
- st.textContent='Reaching '+base+' …';
+ const st=$('cfgStatus');const btn=$('cfgTest');
+ if(!base){st.className='bad';st.textContent='Enter the server address first — e.g. http://192.168.1.2:8790';return}
+ btn.disabled=true;btn.textContent='TESTING…';st.className='';st.textContent='Reaching '+base+' …';
  try{
   const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
   const r=await fetch(base+'/api/health',{signal:ctl.signal});
   const j=await r.json();
-  st.textContent=j.ok?('Connected — '+fmt(j.games)+' games indexed'+(j.version?' · server v'+j.version:'')+(j.rom_root_exists===false?' · WARNING: server cannot see its ROM folder':''))
-                      :'Server answered, but not healthy. Check its config.';
- }catch(e){st.textContent='Cannot reach '+base+' — is Knightmare Server running on that machine, same network?'}
+  st.className=j.ok?'ok':'bad';
+  st.textContent=j.ok?('✓ Connected — '+fmt(j.games)+' games indexed'+(j.version?' · server v'+j.version:'')+(j.rom_root_exists===false?' · WARNING: server cannot see its ROM folder':''))
+                      :'✗ Server answered, but not healthy. Check its config.';
+ }catch(e){st.className='bad';st.textContent='✗ Cannot reach '+base+' — is Knightmare Server running on that machine, same network?'}
+ btn.disabled=false;btn.textContent='TEST CONNECTION';
 };
 $('cfgSave').onclick=()=>{
  server=$('serverUrl').value.trim().replace(/\/$/,'');
@@ -893,9 +902,17 @@ function gridCols(){
 }
 document.addEventListener('keyup',e=>{if(e.key==='Enter')enterHeld=false});
 document.addEventListener('keydown',e=>{
+ if($('cfg').open){
+  const ae=document.activeElement;
+  if(e.key==='Enter'){e.preventDefault();if(e.repeat)return;
+    if(ae&&ae.tagName==='BUTTON')ae.click();else $('cfgSave').click();return}
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();cycleFocus(1,'#cfg button')}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();cycleFocus(-1,'#cfg button')}
+  else if(e.key==='Escape'){e.preventDefault();closeCfg()}
+  return;
+ }
  if(e.repeat){if(e.key==='Enter')e.preventDefault();return}
  if(e.key==='Enter'){e.preventDefault();if(enterHeld||Date.now()<selectGuardUntil)return;enterHeld=true}
- if($('cfg').open)return;
  const ae=document.activeElement;
  const inInput=ae&&ae.tagName==='INPUT';
  if(e.key==='Escape'){
