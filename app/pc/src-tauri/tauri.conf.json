@@ -1,12 +1,1 @@
-{
-  "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Knightmare Arcade",
-  "version": "0.1.0",
-  "identifier": "com.knightmare.arcade",
-  "build": { "frontendDist": "../../ui" },
-  "app": {
-    "windows": [{ "title": "Knightmare Arcade", "width": 1600, "height": 900, "fullscreen": false }],
-    "security": { "csp": null }
-  },
-  "bundle": { "active": true, "targets": ["msi", "nsis"], "icon": [] }
-}
+{"$schema":"https://schema.tauri.app/config/2","app":{"security":{"csp":null},"windows":[{"center":true,"fullscreen":false,"height":900,"label":"main","minHeight":540,"minWidth":960,"title":"Knightmare Arcade","width":1600}]},"build":{"frontendDist":"../../ui"},"bundle":{"active":true,"icon":["icons/32x32.png","icons/128x128.png","icons/128x128@2x.png","icons/icon.icns","icons/icon.ico"],"targets":["msi","nsis"],"windows":{"webviewInstallMode":{"type":"downloadBootstrapper"}}},"identifier":"com.knightmare.arcade","productName":"Knightmare Arcade","version":"0.1.0"}

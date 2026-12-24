@@ -1,6 +1,7 @@
 [package]
 name = "knightmare-arcade"
 version = "0.1.0"
+description = "Knightmare Arcade - gothic front-end for your own retro game library"
 edition = "2021"
 
 [dependencies]
@@ -8,3 +9,10 @@ tauri = { version = "2", features = [] }
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

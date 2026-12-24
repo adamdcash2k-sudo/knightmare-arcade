@@ -384,9 +384,10 @@ dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.1
 <div id="msg" role="status"></div>
 
 <dialog id="cfg"><h2>YOUR GAME SERVER</h2>
-<p>Knightmare Arcade ships with no games. Point it at the server on <em>your</em> network that indexes <em>your</em> library.</p>
-<p><input id="serverUrl" placeholder="http://192.168.1.2:8790"></p>
-<p><button id="cfgSave">SAVE &amp; RELOAD</button> <button id="cfgCancel">CANCEL</button></p></dialog>
+<p>Knightmare Arcade ships with no games. Point it at the Knightmare Server on <em>your</em> network that indexes <em>your</em> library — the installer prints this address when it finishes.</p>
+<p><input id="serverUrl" placeholder="http://192.168.1.2:8790" inputmode="url" autocomplete="off"></p>
+<p id="cfgStatus" role="status" style="min-height:1.6em"></p>
+<p><button id="cfgTest">TEST CONNECTION</button> <button id="cfgSave">SAVE &amp; RELOAD</button> <button id="cfgCancel">CANCEL</button></p></dialog>
 
 <script>
 "use strict";
@@ -844,12 +845,26 @@ $('searchHome').addEventListener('input',onSearch);
 $('searchGames').addEventListener('input',onSearch);
 function openCfg(){
  $('serverUrl').value=server;
+ $('cfgStatus').textContent='';
  const d=$('cfg');
  try{d.showModal()}catch(e){d.setAttribute('open','')}
  setTimeout(()=>$('serverUrl').focus(),30);
 }
 function closeCfg(){const d=$('cfg');try{d.close()}catch(e){d.removeAttribute('open')}}
 $('cfgCancel').onclick=closeCfg;
+$('cfgTest').onclick=async()=>{
+ const base=$('serverUrl').value.trim().replace(/\/$/,'');
+ const st=$('cfgStatus');
+ if(!base){st.textContent='Enter the server address first — e.g. http://192.168.1.2:8790';return}
+ st.textContent='Reaching '+base+' …';
+ try{
+  const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
+  const r=await fetch(base+'/api/health',{signal:ctl.signal});
+  const j=await r.json();
+  st.textContent=j.ok?('Connected — '+fmt(j.games)+' games indexed'+(j.version?' · server v'+j.version:'')+(j.rom_root_exists===false?' · WARNING: server cannot see its ROM folder':''))
+                      :'Server answered, but not healthy. Check its config.';
+ }catch(e){st.textContent='Cannot reach '+base+' — is Knightmare Server running on that machine, same network?'}
+};
 $('cfgSave').onclick=()=>{
  server=$('serverUrl').value.trim().replace(/\/$/,'');
  if(server)localStorage.setItem('ka_server',server);
@@ -939,5 +954,5 @@ $('grid').addEventListener('scroll',function(){
  }
 });
 buildRing();buildSysList();updateHome();armAuto();
-if(params.get('noboot'))$('boot').style.display='none';setTimeout(()=>$('boot').classList.add('gone'),2600);load().finally(()=>{setTimeout(()=>$('boot').classList.add('gone'),400);if(params.get('view')==='games')openSystem(params.get('sys')||'snes');else if(params.get('view')==='settings')openSettings()});
+if(params.get('noboot'))$('boot').style.display='none';setTimeout(()=>$('boot').classList.add('gone'),2600);load().finally(()=>{setTimeout(()=>$('boot').classList.add('gone'),400);if(params.get('view')==='games')openSystem(params.get('sys')||'snes');else if(params.get('view')==='settings')openSettings();else if(location.protocol==='file:'&&!params.get('server')&&!localStorage.getItem('ka_server'))openCfg()});
 </script></body></html>

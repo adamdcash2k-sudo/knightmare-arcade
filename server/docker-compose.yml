@@ -1,0 +1,23 @@
+# Knightmare Server - Docker option
+# 1. Set KA_ROMS to the folder holding YOUR library (subfolders per system:
+#    gb, nes, snes, megadrive, gba, n64, psx, "Atari Jaguar").
+# 2. docker compose up -d   ->   http://<this-host>:8790
+# The library mount is read-only; the server never modifies your games.
+services:
+  knightmare-server:
+    build: .
+    container_name: knightmare-server
+    restart: unless-stopped
+    ports:
+      - "8790:8790"
+    environment:
+      KA_ROM_ROOT: /roms
+      KA_PORT: "8790"
+      # KA_TOKEN: "change-me"   # optional: required for launch/rescan calls
+    volumes:
+      - ${KA_ROMS:-./roms}:/roms:ro
+      - ka-data:/data
+      # Optional: serve the full Arcade menu from this server too
+      # - ../app/ui:/app/ui:ro
+volumes:
+  ka-data:
