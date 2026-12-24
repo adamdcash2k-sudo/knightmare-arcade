@@ -306,10 +306,11 @@ dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.1
  </aside>
 
  <aside class="panel" id="featPanel">
-  <div class="kicker">FEATURED REALM</div>
-  <h2 id="featName">SUPER NINTENDO</h2>
-  <div class="sub" id="featSub">CARTRIDGE ARCHIVE</div>
-  <div class="art"><img id="featArt" alt=""></div>
+  <div class="kicker">FEATURED REALM · KNIGHTMARE ORIGINAL</div>
+  <h2 id="featName">DESCENT</h2>
+  <div class="sub" id="featSub">MOURNINGSTAR · FIVE LEVELS</div>
+  <div class="art"><img id="featArt" src="art/descent.jpg" alt="Descent"></div>
+  <button id="playDescent" style="width:100%;margin-top:1.2vh;padding:1.3vh;border:1px solid var(--bright);letter-spacing:.24em;background:rgba(92,6,13,.55);color:#fff">▶ PLAY DESCENT</button>
   <div class="crt"><span>▶</span>&nbsp; 1080p • CRT FILTER</div>
   <div class="rule"></div>
   <ul>
@@ -509,14 +510,12 @@ function updateHome(){
  $('nowName').textContent=s.name;$('nowSub').textContent=s.sub;
  $('nowDesc').textContent=s.tag+' '+fmt(c)+' games restored from the dark.';
  $('nowCpu').textContent=s.cpu;$('nowYear').textContent=s.year;
- $('featName').textContent=s.name;$('featSub').textContent=s.sub;
  $('featCount').textContent=fmt(c)+' GAMES';
  $('featFav').textContent=fmt(fav)+' FAVORITES';
  $('featLast').textContent=last?('LAST PLAYED '+new Date(last.at).toLocaleDateString()):'LAST PLAYED —';
  $('featPct').textContent=pct+'%';$('featBar').style.width=pct+'%';
  $('enterCount').textContent=fmt(c)+' GAMES';
  const boxes=firstBoxes(s.id,3);
- $('featArt').src=boxes.length?artUrl(boxes[0]):s.img;
  $('nowThumbs').innerHTML=boxes.length
   ?boxes.map(b=>'<img loading="lazy" src="'+esc(artUrl(b))+'" alt="">').join('')
   :'<img src="art/placeholder.jpg" alt=""><img src="art/placeholder.jpg" alt=""><img src="art/placeholder.jpg" alt="">';
@@ -845,6 +844,11 @@ document.querySelectorAll('#topNav button,#rail button').forEach(b=>{
  };
 });
 $('enterPill').onclick=()=>openSystem(SYSTEMS[sel].id);
+$('playDescent').onclick=()=>{
+ msg('Summoning DESCENT…',15000);
+ if(window.KnightmareNative&&KnightmareNative.launchDescent){KnightmareNative.launchDescent(server)}
+ else window.location.href=server+'/descent/';
+};
 $('selCard').onclick=e=>{
  if(e.target.closest&&e.target.closest('#peekPrev'))focusCard(Math.max(focusIdx-1,0));
  else if(e.target.closest&&e.target.closest('#peekNext'))focusCard(Math.min(focusIdx+1,current.length-1));
@@ -955,9 +959,13 @@ document.addEventListener('keydown',e=>{
      else cycleFocus(-1,'#rail button,#searchHome')}
    else if(e.key==='ArrowRight'){e.preventDefault();setZone('carousel');$('enterPill').focus()}
    else if(e.key==='Enter'){if(ae&&ae.tagName==='BUTTON')ae.click()}
+  }else if(zone==='featured'){
+   if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();setZone('carousel');$('enterPill').focus()}
+   else if(e.key==='ArrowUp'){e.preventDefault();setZone('top');(document.querySelector('#topNav button.on')||topBtns[0]).focus()}
+   else if(e.key==='Enter'){$('playDescent').click()}
   }else{ /* carousel */
    if(e.key==='ArrowLeft'){e.preventDefault();rotate(-1)}
-   else if(e.key==='ArrowRight'){e.preventDefault();rotate(1)}
+   else if(e.key==='ArrowRight'){e.preventDefault();if(sel===SYSTEMS.length-1){setZone('featured');$('playDescent').focus()}else rotate(1)}
    else if(e.key==='ArrowUp'){e.preventDefault();setZone('top');(document.querySelector('#topNav button.on')||topBtns[0]).focus()}
    else if(e.key==='ArrowDown'){e.preventDefault();setZone('rail');railBtns[0].focus()}
    else if(e.key==='Enter'){openSystem(SYSTEMS[sel].id)}

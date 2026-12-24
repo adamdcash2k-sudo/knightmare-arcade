@@ -26,6 +26,17 @@ class NativeLaunch(private val activity: Activity, private val web: WebView) {
     fun exitApp() { activity.runOnUiThread { activity.finish() } }
 
     @JavascriptInterface
+    fun launchDescent(server: String): Boolean {
+        activity.runOnUiThread {
+            activity.startActivity(
+                Intent(activity, DescentActivity::class.java)
+                    .putExtra("url", server.trimEnd('/') + "/descent/")
+            )
+        }
+        return true
+    }
+
+    @JavascriptInterface
     fun isEmbedded(system: String): Boolean = system == "snes"
 
     /** Async; returns true if the embedded path took the launch. */
