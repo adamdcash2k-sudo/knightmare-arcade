@@ -30,7 +30,7 @@ JNI frontend, Lemuroid-style). Cores ship as `.so` in `jniLibs/armeabi-v7a`
 | NES | FCEUmm | GPLv2 |
 | GB/GBC | Gambatte | GPLv2 |
 | GBA | mGBA | MPL-2.0 |
-| Genesis | Genesis Plus GX | Non-commercial license — REVIEW (may need PicoDrive GPL) |
+| Genesis | Genesis Plus GX | Non-commercial — PicoDrive is ALSO non-commercial; sellable swap is BlastEm (GPLv3). See docs/LICENSES.md |
 | N64 | Mupen64Plus-Next | GPLv3 |
 | PSX | PCSX ReARMed | GPLv2 |
 | Jaguar | Virtual Jaguar | GPLv3 |
