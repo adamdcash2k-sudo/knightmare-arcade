@@ -246,8 +246,7 @@ dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.1
 @media (max-width:1100px){#featPanel{width:19vw;right:2vw}#stage{right:21vw;left:21vw}.brand{min-width:0}nav.top{gap:1.2vw}.player .who,.player .lvl,.player .bar{display:none}}
 @media (max-width:760px){#nowPanel{display:none}#homeView .rail{width:34vw}#stage{left:36vw}.clock{display:none}}
 </style></head><body>
-<video class="bgvideo" autoplay muted loop playsinline preload="auto" poster="art/bg-cathedral.jpg" aria-hidden="true"><source src="art/bg-cathedral.mp4" type="video/mp4"></video>
-<script>(function(){var v=document.querySelector(".bgvideo");if(!v)return;v.muted=true;function go(){var p=v.play();if(p)p.catch(function(){})}v.addEventListener("canplay",go);v.addEventListener("loadeddata",go);document.addEventListener("visibilitychange",function(){if(document.hidden){v.pause()}else{go()}});go();setInterval(function(){if(!document.hidden&&v.paused)go()},4000);})();</script>
+<img class="bgvideo" src="art/bg-cathedral.webp" alt="" aria-hidden="true">
 
 <svg class="arches" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><path id="arch" d="M0,1080 L0,470 Q0,250 150,95 Q300,250 300,470 L300,1080 M38,1080 L38,480 Q38,285 150,160 Q262,285 262,480 L262,1080" fill="none"/></defs>
@@ -395,7 +394,7 @@ dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.1
   <span class="hint"><b>X</b>DETAILS</span>
   <span class="hint"><b>Y</b>FAVORITE</span>
  </div>
- <div class="mid">◆ v0.2.2 ◆</div>
+ <div class="mid">◆ v0.2.3 ◆</div>
  <div class="grp">
   <span class="hint">◀ ▶&nbsp; <span id="browseWhat">BROWSE CONSOLES</span></span>
   <span class="hint">✜&nbsp; PRESS START TO BEGIN</span>
