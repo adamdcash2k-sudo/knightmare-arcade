@@ -12,8 +12,8 @@ android {
         applicationId = "com.knightmare.arcade"
         minSdk = 24 // Fire OS 6+ / Android TV
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
         // Fire Stick is 32-bit armeabi-v7a; embedded core ships for that ABI.
         ndk { abiFilters += "armeabi-v7a" }
         externalNativeBuild {
