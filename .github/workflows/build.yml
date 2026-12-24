@@ -17,19 +17,6 @@ jobs:
           rm -rf app/android/app/src/main/assets/ui
           mkdir -p app/android/app/src/main/assets
           cp -r app/ui app/android/app/src/main/assets/ui
-      - name: Install NDK + CMake (JNI libretro frontend)
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;26.3.11579264" "cmake;3.22.1"
-      # Embedded SNES core fetched at build time, not committed.
-      # LICENSE FLAG: Snes9x has non-commercial clauses - prototype only,
-      # review/swap (bsnes) before any commercial release.
-      - name: Fetch embedded SNES core (Snes9x armeabi-v7a)
-        run: |
-          mkdir -p app/android/app/src/main/jniLibs/armeabi-v7a
-          curl -fsSL -o /tmp/snes9x.zip https://buildbot.libretro.com/nightly/android/latest/armeabi-v7a/snes9x_libretro_android.so.zip
-          unzip -o /tmp/snes9x.zip -d app/android/app/src/main/jniLibs/armeabi-v7a
-          ls -lh app/android/app/src/main/jniLibs/armeabi-v7a
       - name: Build debug APK
         working-directory: app/android
         run: |
