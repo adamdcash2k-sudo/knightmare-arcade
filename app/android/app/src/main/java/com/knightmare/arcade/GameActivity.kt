@@ -107,6 +107,7 @@ class GameActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
         glView.requestFocus()
+        toast("BACK = exit to Arcade · hold BACK or Select+Start = Knightmare menu")
         startThreads()
     }
 
@@ -246,11 +247,34 @@ class GameActivity : Activity() {
         else -> 0
     }
 
+    private var selectHeld = false
+    private var startHeld = false
+    private var backDownAt = 0L
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val code = event.keyCode
+        // Select+Start combo -> Knightmare pause overlay
+        if (code == KeyEvent.KEYCODE_BUTTON_SELECT) selectHeld = event.action == KeyEvent.ACTION_DOWN
+        if (code == KeyEvent.KEYCODE_BUTTON_START) startHeld = event.action == KeyEvent.ACTION_DOWN
+        if (selectHeld && startHeld && !paused) { setPaused(true); return true }
+        if (code == KeyEvent.KEYCODE_BACK) {
+            if (paused) {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) setPaused(false)
+                return true
+            }
+            // Long-press BACK -> overlay; short BACK -> exit to Arcade menu
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                if (event.repeatCount == 0) backDownAt = event.downTime
+                if (event.eventTime - backDownAt > 600) { setPaused(true); backDownAt = 0L }
+                return true
+            }
+            if (event.action == KeyEvent.ACTION_UP && backDownAt != 0L) {
+                backDownAt = 0L; exitToMenu(); return true
+            }
+            return true
+        }
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
             when (code) {
-                KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_MENU,
+                KeyEvent.KEYCODE_MENU,
                 KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_BUTTON_MODE -> {
                     setPaused(!paused); return true
                 }
