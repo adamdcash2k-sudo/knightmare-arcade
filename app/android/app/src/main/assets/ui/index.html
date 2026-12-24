@@ -15,23 +15,6 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:1px so
 .arches{display:none}
 body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(5,3,4,.38),rgba(5,3,4,.12) 40%,rgba(5,3,4,.62));pointer-events:none;z-index:0}
 header,main,footer{position:relative;z-index:5}
-/* TV overscan safe area (Sharp etc.): keep UI inside 94% */
-header{padding-left:4.6vw!important;padding-right:4.6vw!important;padding-top:3.6vh!important}
-#gamesView,#settingsView{padding-left:4.6vw!important;padding-right:4.6vw!important}
-footer{padding-left:4.6vw!important;padding-right:4.6vw!important;padding-bottom:2.2vh}
-#homeView .rail{left:4.6vw;top:1.5vh!important}
-.rail button{padding:.62vh .9vw!important;font-size:clamp(10px,.8vw,15px)!important}
-#homeView .rail{width:15.5vw!important}
-#nowPanel{width:15.5vw!important}
-.searchbox{margin-top:1.2vh!important}
-#nowPanel{left:4.6vw!important;bottom:.4vh!important;width:16.5vw;z-index:5;padding:1.1vh 1vw!important}
-#nowPanel .desc{margin:.7vh 0!important;font-size:clamp(10px,.75vw,14px)!important}
-#nowPanel .thumbs img,#nowPanel .thumbs .ph{height:4.2vh!important}
-#featPanel{right:4.6vw!important}
-body[data-zone="carousel"] #enterPill{outline:2px solid var(--bright);outline-offset:3px}
-body[data-zone="top"] nav.top button:focus-visible,body[data-zone="rail"] .rail button:focus-visible{outline:2px solid var(--bright);background:rgba(193,18,31,.35);color:#fff}
-#cfgStatus.ok{color:#ffb3ba}#cfgStatus.bad{color:var(--bright)}
-dialog button:disabled{opacity:.55}
 .glowtop{position:fixed;left:50%;top:-18vh;width:70vw;height:55vh;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(193,18,31,.17),transparent 65%);pointer-events:none}
 .floor{position:fixed;left:0;right:0;bottom:0;height:26vh;background:linear-gradient(180deg,transparent,rgba(92,6,13,.28) 55%,#000 100%),radial-gradient(ellipse 55% 90% at 50% 0%,rgba(255,36,56,.16),transparent 70%);pointer-events:none}
 .fog{position:fixed;width:65vw;height:20vh;border-radius:50%;filter:blur(38px);background:radial-gradient(ellipse,rgba(190,170,160,.13),transparent 70%);pointer-events:none;animation:drift 16s ease-in-out infinite alternate}
@@ -201,47 +184,7 @@ dialog h2{margin:0 0 1vh;font-weight:normal;letter-spacing:.2em}
 dialog p{line-height:1.6;color:#cfc3ab;max-width:34em}
 dialog input{width:30em;max-width:82vw;background:#080406;border:1px solid var(--line);padding:1.2vh 1vw}
 dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.18em;background:rgba(92,6,13,.35)}
-
-/* ---------- settings / cores (M1) ---------- */
-#settingsView{display:none;grid-template-columns:17.5vw 1fr;gap:1.6vw;padding:0 2.6vw}
-#setCol{min-height:0;display:flex;flex-direction:column}
-#setCol h3{margin:.4vh 0 1vh;font-weight:normal;font-size:clamp(13px,1.05vw,20px);letter-spacing:.3em}
-#setMenu button{display:flex;align-items:center;gap:.8vw;width:100%;text-align:left;padding:1.5vh .9vw;font-size:clamp(11px,.92vw,18px);letter-spacing:.16em;color:var(--dim);border-left:2px solid transparent;border-bottom:1px solid rgba(233,223,202,.13)}
-#setMenu button:hover{color:var(--bone)}
-#setMenu button.on{color:#fff;background:linear-gradient(90deg,rgba(193,18,31,.62),rgba(193,18,31,.08));border:1px solid var(--bright);box-shadow:0 0 24px rgba(255,36,56,.45)}
-#setSummary{margin-top:2vh;font-size:clamp(11px,.85vw,16px);line-height:1.9;letter-spacing:.1em;color:#cfc3ab}
-#setSummary b{color:var(--bone);font-weight:normal}
-#setSummary .warn{color:#ffb3ba}
-#setActions{margin-top:2vh;display:flex;flex-direction:column;gap:1vh}
-#setActions button{border:1px solid var(--line);padding:1.2vh .8vw;letter-spacing:.2em;font-size:clamp(10px,.8vw,15px);background:rgba(92,6,13,.35);color:var(--bone)}
-#setActions button:hover{border-color:var(--bright);box-shadow:0 0 18px rgba(255,36,56,.45)}
-#coresCol{min-height:0;display:flex;flex-direction:column}
-#coresCol .kicker{margin:.2vh 0 .4vh}
-#coresNote{font-size:clamp(11px,.85vw,16px);color:var(--dim);letter-spacing:.08em;margin-bottom:1.2vh}
-#coreList{flex:1;min-height:0;overflow-y:auto;padding-right:.6vw;padding-bottom:3vh}
-.coreSys{margin:1.8vh 0 .8vh;display:flex;align-items:baseline;gap:1vw}
-.coreSys .n{font-size:clamp(14px,1.15vw,22px);letter-spacing:.26em;color:var(--bone)}
-.coreSys .d{font-size:clamp(9px,.72vw,14px);letter-spacing:.22em;color:var(--bright)}
-.coreSys:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--blood),rgba(193,18,31,.05))}
-.coreRow{display:flex;align-items:center;gap:1.1vw;padding:1.25vh 1vw;margin-bottom:.8vh;background:linear-gradient(180deg,rgba(22,7,10,.82),var(--panel));border:1px solid rgba(193,18,31,.38)}
-.coreRow.isDefault{border-color:var(--bright);box-shadow:0 0 20px rgba(255,36,56,.35)}
-.coreRow .info{flex:1;min-width:0}
-.coreRow .nm{font-size:clamp(14px,1.1vw,21px);letter-spacing:.14em}
-.coreRow .nm .badge{font-size:clamp(8px,.62vw,12px);letter-spacing:.24em;color:#ffb3ba;border:1px solid var(--blood);padding:.2vh .45vw;margin-left:.7vw;vertical-align:middle;background:rgba(92,6,13,.5)}
-.coreRow .nm .badge.alt{color:var(--dim);border-color:rgba(233,223,202,.3);background:none}
-.coreRow .file{margin-top:.35vh;font-size:clamp(10px,.78vw,15px);color:var(--faint);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.coreRow .st{text-align:right;min-width:11vw}
-.coreRow .pill{display:inline-block;font-size:clamp(9px,.72vw,14px);letter-spacing:.22em;padding:.45vh .7vw;border:1px solid rgba(233,223,202,.35);color:var(--dim)}
-.coreRow .pill.ok{color:#ffd9dc;border-color:var(--bright);background:rgba(92,6,13,.55);box-shadow:0 0 14px rgba(255,36,56,.4)}
-.coreRow .pill.busy{color:#fff;border-color:var(--bright)}
-.coreRow .ver{margin-top:.45vh;font-size:clamp(9px,.7vw,13px);color:var(--faint);letter-spacing:.08em}
-.coreRow .btns{display:flex;gap:.55vw}
-.coreRow .btns button{border:1px solid var(--line);padding:1vh .95vw;letter-spacing:.18em;font-size:clamp(10px,.78vw,15px);background:rgba(92,6,13,.35);white-space:nowrap}
-.coreRow .btns button:hover:not(:disabled){border-color:var(--bright);box-shadow:0 0 16px rgba(255,36,56,.5)}
-.coreRow .btns button:disabled{opacity:.38;cursor:default}
-.coreRow .btns button.star{color:#ffb3ba}
-@media (max-width:900px){#settingsView{grid-template-columns:1fr}#setCol{display:none}.coreRow{flex-wrap:wrap}.coreRow .st{text-align:left}}
-@media (max-width:1100px){#featPanel{width:19vw;right:2vw}#stage{right:21vw;left:21vw}.brand{min-width:0}nav.top{gap:1.2vw}.player .who,.player .lvl,.player .bar{display:none}}
+@media (max-width:1100px){#featPanel{display:none}#stage{right:2vw}.brand{min-width:0}nav.top{gap:1.2vw}.player .who,.player .lvl,.player .bar{display:none}}
 @media (max-width:760px){#nowPanel{display:none}#homeView .rail{width:34vw}#stage{left:36vw}.clock{display:none}}
 </style></head><body>
 
@@ -308,11 +251,10 @@ dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.1
  </aside>
 
  <aside class="panel" id="featPanel">
-  <div class="kicker">FEATURED REALM · KNIGHTMARE ORIGINAL</div>
-  <h2 id="featName">DESCENT</h2>
-  <div class="sub" id="featSub">MOURNINGSTAR · FIVE LEVELS</div>
-  <div class="art"><img id="featArt" src="art/descent.jpg?v=eef1e1e5" alt="Descent"></div>
-  <button id="playDescent" style="width:100%;margin-top:1.2vh;padding:1.3vh;border:1px solid var(--bright);letter-spacing:.24em;background:rgba(92,6,13,.55);color:#fff">▶ PLAY DESCENT</button>
+  <div class="kicker">FEATURED REALM</div>
+  <h2 id="featName">SUPER NINTENDO</h2>
+  <div class="sub" id="featSub">CARTRIDGE ARCHIVE</div>
+  <div class="art"><img id="featArt" alt=""></div>
   <div class="crt"><span>▶</span>&nbsp; 1080p • CRT FILTER</div>
   <div class="rule"></div>
   <ul>
@@ -361,29 +303,6 @@ dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.1
  </aside>
 </main>
 
-
-<main id="settingsView">
- <aside id="setCol">
-  <h3>SETTINGS</h3>
-  <div id="setMenu">
-   <button data-set="cores" class="on"><span>◆</span>CORES</button>
-   <button data-set="server"><span>⚙</span>GAME SERVER</button>
-   <button data-set="back"><span>‹</span>BACK TO VAULT</button>
-  </div>
-  <div id="setSummary">SUMMONING CORE LEDGER…</div>
-  <div id="setActions">
-   <button id="coreDlRec">▼ DOWNLOAD RECOMMENDED</button>
-   <button id="coreUpdAll">↻ UPDATE ALL INSTALLED</button>
-   <button id="coreRefresh">⟳ REFRESH STATUS</button>
-  </div>
- </aside>
- <section id="coresCol">
-  <span class="kicker">— CORE MANAGER ◆ DOWNLOAD A CORE —</span>
-  <div id="coresNote">Cores are fetched on demand from the libretro buildbot, exactly as in RetroArch — none are bundled. ★ marks the core each system launches with.</div>
-  <div id="coreList"></div>
- </section>
-</main>
-
 <footer>
  <div class="grp"><span id="counter"></span>
   <span class="hint"><b>A</b>SELECT</span>
@@ -398,14 +317,13 @@ dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.1
  </div>
 </footer>
 
-<div id="boot"><img src="art/loading.jpg" alt=""><div class="bootlogo"><img src="art/logo.webp" alt="KNIGHTMARE ARCADE"><div class="boottxt">SUMMONING THE VAULT… &nbsp;·&nbsp; PRESS A TO ENTER</div></div></div>
+<div id="boot"><img src="art/loading.jpg" alt=""><div class="bootlogo"><img src="art/logo.webp" alt="KNIGHTMARE ARCADE"><div class="boottxt">SUMMONING THE VAULT…</div></div></div>
 <div id="msg" role="status"></div>
 
 <dialog id="cfg"><h2>YOUR GAME SERVER</h2>
-<p>Knightmare Arcade ships with no games. Point it at the Knightmare Server on <em>your</em> network that indexes <em>your</em> library — the installer prints this address when it finishes.</p>
-<p><input id="serverUrl" placeholder="http://192.168.1.51:8790" inputmode="url" autocomplete="off"></p>
-<p id="cfgStatus" role="status" style="min-height:1.6em"></p>
-<p><button id="cfgTest">TEST CONNECTION</button> <button id="cfgSave">SAVE &amp; RELOAD</button> <button id="cfgCancel">CANCEL</button></p></dialog>
+<p>Knightmare Arcade ships with no games. Point it at the server on <em>your</em> network that indexes <em>your</em> library.</p>
+<p><input id="serverUrl" placeholder="http://192.168.1.2:8790"></p>
+<p><button id="cfgSave">SAVE &amp; RELOAD</button> <button id="cfgCancel">CANCEL</button></p></dialog>
 
 <script>
 "use strict";
@@ -421,9 +339,9 @@ const SYSTEMS=[
 const PICKS=/metroid|castlevania|mario|turtles|tmnt|zelda|mega ?man|contra|ninja gaiden|kirby|donkey kong/i;
 const PAGE=60;
 const params=new URLSearchParams(location.search);
-function defaultServer(){return location.protocol==='file:'?'http://192.168.1.51:8790':''}
+function defaultServer(){return location.protocol==='file:'?'http://192.168.1.2:8790':''}
 let server=(params.get('server')||localStorage.getItem('ka_server')||defaultServer()).replace(/\/$/,'');
-let games=[],art={},sel=2,view='home',current=[],page=0,focusIdx=0,auto=null,activeSys=null,viewLabel='',zone='carousel',autoOff=false,lastBack=0;function setZone(z){zone=z;document.body.dataset.zone=z}
+let games=[],art={},sel=2,view='home',current=[],page=0,focusIdx=0,auto=null,activeSys=null,viewLabel='';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n||0).toLocaleString();
@@ -446,28 +364,15 @@ function clock(){
 }
 clock();setInterval(clock,30000);
 
-async function fetchJson(url,ms){
- const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms||8000);
- try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
- finally{clearTimeout(t)}
-}
 async function load(){
- // CashSurface is the house server; Leviathan remains the fallback. If the
- // saved/default server does not answer, try the other known house server
- // once and persist whichever actually served the index.
- const known=['http://192.168.1.51:8790','http://192.168.1.2:8790'];
- const bases=server?[server].concat(known.filter(x=>x!==server)):[''];
+ const jobs=[fetch(server+'/api/index'),fetch(server+'/api/art')];
+ const res=await Promise.allSettled(jobs);
  let ok=false;
- for(const base of bases){
-  try{
-   const idx=await fetchJson(base+'/api/index',8000);
-   let artData={};try{artData=await fetchJson(base+'/api/art',8000)}catch(e){}
-   games=Array.isArray(idx)?idx:[];art=artData||{};ok=true;
-   if(base!==server){server=base;try{localStorage.setItem('ka_server',server);localStorage.setItem('ka_configured','1')}catch(e){}}
-   break;
-  }catch(e){}
- }
- if(!ok){games=[];art={};msg('Cannot reach game server '+(server||'(same origin)')+' — set it under SETTINGS. Your games stay on your network; nothing is bundled.',7000)}
+ if(res[0].status==='fulfilled'&&res[0].value.ok){try{games=await res[0].value.json();ok=true}catch(e){games=[]}}
+ else games=[];
+ if(res[1].status==='fulfilled'&&res[1].value.ok){try{art=await res[1].value.json()}catch(e){art={}}}
+ else art={};
+ if(!ok)msg('Cannot reach game server '+(server||'(same origin)')+' — set it under SETTINGS. Your games stay on your network; nothing is bundled.',7000);
  buildRing();buildSysList();updateHome();
  if(view==='games')renderPage(false);
 }
@@ -502,7 +407,7 @@ function layoutRing(){
 function rotateTo(i){sel=((i%SYSTEMS.length)+SYSTEMS.length)%SYSTEMS.length;layoutRing();updateHome();armAuto()}
 function rotate(dir){rotateTo(sel+dir)}
 function armAuto(){
- clearInterval(auto);if(autoOff)return;
+ clearInterval(auto);
  auto=setInterval(()=>{
   if(view!=='home'||document.hidden)return;
   const ae=document.activeElement;
@@ -525,12 +430,14 @@ function updateHome(){
  $('nowName').textContent=s.name;$('nowSub').textContent=s.sub;
  $('nowDesc').textContent=s.tag+' '+fmt(c)+' games restored from the dark.';
  $('nowCpu').textContent=s.cpu;$('nowYear').textContent=s.year;
+ $('featName').textContent=s.name;$('featSub').textContent=s.sub;
  $('featCount').textContent=fmt(c)+' GAMES';
  $('featFav').textContent=fmt(fav)+' FAVORITES';
  $('featLast').textContent=last?('LAST PLAYED '+new Date(last.at).toLocaleDateString()):'LAST PLAYED —';
  $('featPct').textContent=pct+'%';$('featBar').style.width=pct+'%';
  $('enterCount').textContent=fmt(c)+' GAMES';
  const boxes=firstBoxes(s.id,3);
+ $('featArt').src=boxes.length?artUrl(boxes[0]):s.img;
  $('nowThumbs').innerHTML=boxes.length
   ?boxes.map(b=>'<img loading="lazy" src="'+esc(artUrl(b))+'" alt="">').join('')
   :'<img src="art/placeholder.jpg" alt=""><img src="art/placeholder.jpg" alt=""><img src="art/placeholder.jpg" alt="">';
@@ -556,7 +463,7 @@ function showGames(list,label,opts){
  opts=opts||{};guardSelect();
  view='games';current=list;page=0;focusIdx=0;viewLabel=label;
  activeSys=opts.sys||null;
- $('homeView').style.display='none';$('settingsView').style.display='none';$('gamesView').style.display='grid';
+ $('homeView').style.display='none';$('gamesView').style.display='grid';
  $('browseWhat').textContent='BROWSE GAMES';
  setNav(opts.nav||'library');
  $('libLabel').textContent=label+' • '+fmt(list.length)+' GAMES';
@@ -651,16 +558,9 @@ function selectGame(g,i){
 async function launch(g){
  if(!g||Date.now()<selectGuardUntil)return;guardSelect();
  msg('Summoning '+g.title+'…',15000);
- // M2 embedded playback: SNES plays in-app (no RetroArch) when the native
- // bridge is present; everything else keeps the server launch path.
- if(window.KnightmareNative&&KnightmareNative.isEmbedded(g.system)){
-  try{
-   if(KnightmareNative.launchGame(server,g.system,g.file,g.title)){rememberRecent(g);return}
-  }catch(e){}
- }
  try{
   const r=await fetch(server+'/api/launch',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({system:g.system,file:g.file,core:(coreById(coreDefault(g.system))||{}).file||''})});
+   body:JSON.stringify({system:g.system,file:g.file})});
   const j=await r.json();
   if(j.ok)rememberRecent(g);
   msg(j.ok?('▶ '+g.title+' launched'+(j.core_hint?' · core: '+j.core_hint:''))
@@ -669,177 +569,10 @@ async function launch(g){
 }
 function goHome(){
  guardSelect();view='home';activeSys=null;
- $('gamesView').style.display='none';$('settingsView').style.display='none';$('homeView').style.display='block';
+ $('gamesView').style.display='none';$('homeView').style.display='block';
  $('browseWhat').textContent='BROWSE CONSOLES';$('counter').textContent='';
- setNav('explore');layoutRing();updateHome();setZone('carousel');armAuto();
+ setNav('explore');layoutRing();updateHome();armAuto();
 }
-
-
-/* ---------- settings / core manager (M1) ----------
-   Catalog mirrors CoreManager.kt (Android) and arcade.py /api/cores.
-   Filenames verified 2026-12-23 on buildbot.libretro.com nightly
-   android latest, armeabi-v7a + arm64-v8a. Beetle PSX = mednafen_psx. */
-const CORES=[
- {sys:'snes',list:[['snes9x','Snes9x','snes9x_libretro_android.so',1],['bsnes','bsnes','bsnes_libretro_android.so',0]]},
- {sys:'nes',list:[['fceumm','FCEUmm','fceumm_libretro_android.so',1],['nestopia','Nestopia','nestopia_libretro_android.so',0],['mesen','Mesen','mesen_libretro_android.so',0]]},
- {sys:'gb',list:[['gambatte','Gambatte','gambatte_libretro_android.so',1],['sameboy','SameBoy','sameboy_libretro_android.so',0]]},
- {sys:'gba',list:[['mgba','mGBA','mgba_libretro_android.so',1],['vbam','VBA-M','vbam_libretro_android.so',0]]},
- {sys:'megadrive',list:[['genesis_plus_gx','Genesis Plus GX','genesis_plus_gx_libretro_android.so',1],['picodrive','PicoDrive','picodrive_libretro_android.so',0]]},
- {sys:'n64',list:[['mupen64plus_next_gles3','Mupen64Plus-Next','mupen64plus_next_gles3_libretro_android.so',1],['parallel_n64','ParaLLEl N64','parallel_n64_libretro_android.so',0]]},
- {sys:'psx',list:[['pcsx_rearmed','PCSX ReARMed','pcsx_rearmed_libretro_android.so',1],['mednafen_psx','Beetle PSX','mednafen_psx_libretro_android.so',0]]},
- {sys:'Atari Jaguar',list:[['virtualjaguar','Virtual Jaguar','virtualjaguar_libretro_android.so',1]]}];
-let coreStatus={},coreBridge=false,coreAbi='',coreBusy={},coreQueue=[];
-function coreDefault(sys){
- const g=CORES.find(x=>x.sys===sys);if(!g)return null;
- const saved=localStorage.getItem('ka_core_'+sys);
- return (g.list.find(c=>c[0]===saved)||g.list.find(c=>c[3])||g.list[0])[0];
-}
-function coreById(id){for(const g of CORES){const c=g.list.find(x=>x[0]===id);if(c)return{sys:g.sys,id:c[0],name:c[1],file:c[2],rec:!!c[3]}}return null}
-async function refreshCores(){
- coreStatus={};coreBridge=false;
- if(window.KnightmareCores&&KnightmareCores.listCores){
-  try{
-   const j=JSON.parse(KnightmareCores.listCores());
-   coreBridge=true;coreAbi=j.abi||'';
-   (j.cores||[]).forEach(c=>coreStatus[c.id]=c);
-   renderCores(j);return;
-  }catch(e){/* fall through to server */}
- }
- try{
-  const r=await fetch(server+'/api/cores');
-  if(r.ok){const j=await r.json();
-   (j.cores||[]).forEach(c=>coreStatus[c.id]=c);
-   renderCores(j);return;}
- }catch(e){}
- renderCores(null);
-}
-function fmtBytes(n){if(!n)return '';return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB'}
-function renderCores(meta){
- const list=$('coreList');if(!list)return;
- let installed=0,total=0;
- list.innerHTML=CORES.map(g=>{
-  const s=sysOf(g.sys),def=coreDefault(g.sys);
-  const rows=g.list.map(c=>{
-   total++;
-   const st=coreStatus[c[0]]||{},busy=coreBusy[c[0]];
-   const known=st.installed===true||st.installed===false;
-   if(st.installed)installed++;
-   const pill=busy?'<span class="pill busy">'+esc(busy)+'</span>'
-    :st.installed?'<span class="pill ok">◆ INSTALLED</span>'
-    :known?'<span class="pill">NOT INSTALLED</span>'
-    :'<span class="pill">STATUS UNKNOWN</span>';
-   const ver=st.installed?esc([st.version?('nightly '+String(st.version).replace(/ GMT$/,'')):'',fmtBytes(st.size)].filter(Boolean).join(' • '))
-    :known?'buildbot nightly':'open in the Arcade app to manage';
-   const dis=busy?' disabled':'';
-   const btns=st.installed
-    ?'<button data-core-act="update" data-core="'+c[0]+'"'+dis+'>↻ UPDATE</button>'+
-     '<button data-core-act="remove" data-core="'+c[0]+'"'+dis+'>✕ REMOVE</button>'
-    :'<button data-core-act="download" data-core="'+c[0]+'"'+dis+'>▼ DOWNLOAD</button>';
-   const star=def===c[0]
-    ?'<button class="star" disabled title="Default core for '+esc(s.name)+'">★ DEFAULT</button>'
-    :'<button data-core-act="default" data-core="'+c[0]+'" title="Launch '+esc(s.name)+' with '+esc(c[1])+'">☆ SET DEFAULT</button>';
-   return '<div class="coreRow'+(def===c[0]?' isDefault':'')+'">'+
-    '<div class="info"><div class="nm">'+esc(c[1])+
-     (c[3]?'<span class="badge">RECOMMENDED</span>':'<span class="badge alt">ALTERNATE</span>')+'</div>'+
-     '<div class="file">'+esc(c[2])+'</div></div>'+
-    '<div class="st">'+pill+'<div class="ver">'+ver+'</div></div>'+
-    '<div class="btns">'+star+btns+'</div></div>';
-  }).join('');
-  return '<div class="coreSys"><span class="n">'+esc(s.name)+'</span><span class="d">'+
-   esc((coreById(def)||{}).name||'')+' ★</span></div>'+rows;
- }).join('');
- const sum=$('setSummary');
- if(coreBridge){
-  sum.innerHTML='<b>'+installed+' / '+total+' CORES INSTALLED</b><br>BRIDGE: ARCADE APP'+
-   (coreAbi?'<br>ABI: <b>'+esc(coreAbi)+'</b>':'')+
-   (meta&&meta.dir?'<br><span style="word-break:break-all">'+esc(meta.dir)+'</span>':'')+
-   '<br>SOURCE: buildbot.libretro.com';
- }else{
-  sum.innerHTML='<span class="warn">BROWSER MODE — STATUS UNKNOWN</span><br>'+
-   'Core download lives in the Arcade app on the TV (native bridge). '+
-   'This page can browse the catalog and set ★ defaults; install state '+
-   'is only visible on-device.<br>SOURCE: buildbot.libretro.com';
- }
- list.querySelectorAll('[data-core-act]').forEach(b=>{
-  b.onclick=()=>coreAction(b.dataset.coreAct,b.dataset.core);
- });
-}
-function coreAction(act,id){
- const c=coreById(id);if(!c)return;
- if(act==='default'){
-  localStorage.setItem('ka_core_'+c.sys,id);
-  msg('★ '+sysOf(c.sys).name+' will launch with '+c.name);
-  renderCores(null);return;
- }
- if(!coreBridge||!window.KnightmareCores){
-  msg('Core '+act+' needs the Arcade app on the TV — browser mode cannot install cores.',6000);
-  return;
- }
- if(act==='remove'){
-  try{
-   const j=JSON.parse(KnightmareCores.removeCore(id));
-   if(j.ok){coreStatus[id]=j.core;msg('✕ '+c.name+' removed');renderCores(null)}
-   else msg('Remove failed: '+(j.error||'unknown'));
-  }catch(e){msg('Remove failed: bridge error')}
-  return;
- }
- /* download / update share the bridge path (update = re-download nightly) */
- coreBusy[id]='▼ 0%';renderCores(null);
- try{
-  const j=JSON.parse(KnightmareCores.downloadCore(id));
-  if(!j.ok){delete coreBusy[id];msg('Download failed: '+(j.error||'unknown'));renderCores(null);nextCoreQueue()}
- }catch(e){delete coreBusy[id];msg('Download failed: bridge error');renderCores(null);nextCoreQueue()}
-}
-function nextCoreQueue(){
- if(!coreQueue.length)return;
- const id=coreQueue.shift();
- if(id)coreAction('download',id);
-}
-window.__kaCoreEvent=function(payload){
- let ev;try{ev=typeof payload==='string'?JSON.parse(payload):payload}catch(e){return}
- const c=coreById(ev.id);
- if(ev.status==='downloading'){coreBusy[ev.id]='▼ '+(ev.progress||0)+'%';renderCores(null)}
- else if(ev.status==='installed'){
-  delete coreBusy[ev.id];
-  if(ev.core)coreStatus[ev.id]=ev.core;
-  msg('◆ '+(c?c.name:ev.id)+' installed');
-  renderCores(null);nextCoreQueue();
- }else if(ev.status==='error'){
-  delete coreBusy[ev.id];
-  msg('Core download failed: '+(ev.error||'unknown'),7000);
-  renderCores(null);nextCoreQueue();
- }
-};
-function openSettings(){
- guardSelect();view='settings';
- $('homeView').style.display='none';$('gamesView').style.display='none';
- $('settingsView').style.display='grid';
- $('browseWhat').textContent='CORE MANAGER';$('counter').textContent='';
- setNav('settings');refreshCores();
- const f=$('coreList').querySelector('button:not(:disabled)');
- if(f)f.focus();
-}
-document.querySelectorAll('#setMenu button').forEach(b=>{
- b.onclick=()=>{
-  if(b.dataset.set==='server')openCfg();
-  else if(b.dataset.set==='back')goHome();
-  else refreshCores();
- };
-});
-$('coreRefresh').onclick=()=>refreshCores();
-$('coreDlRec').onclick=()=>{
- if(!coreBridge){msg('Core download needs the Arcade app on the TV — browser mode cannot install cores.',6000);return}
- coreQueue=CORES.map(g=>(g.list.find(c=>c[3])||g.list[0])[0])
-  .filter(id=>!(coreStatus[id]&&coreStatus[id].installed));
- if(!coreQueue.length){msg('All recommended cores already installed');return}
- msg('Downloading '+coreQueue.length+' recommended core(s)…',8000);nextCoreQueue();
-};
-$('coreUpdAll').onclick=()=>{
- if(!coreBridge){msg('Core update needs the Arcade app on the TV — browser mode cannot install cores.',6000);return}
- coreQueue=Object.keys(coreStatus).filter(id=>coreStatus[id]&&coreStatus[id].installed);
- if(!coreQueue.length){msg('No installed cores to update');return}
- msg('Updating '+coreQueue.length+' core(s)…',8000);nextCoreQueue();
-};
 
 /* ---------- actions: nav, rail, search, server ---------- */
 function act(a){
@@ -849,7 +582,7 @@ function act(a){
  else if(a==='playlist'||a==='recent')openRecent();
  else if(a==='origins')openOrigins();
  else if(a==='vault'){openAll();$('searchGames').focus()}
- else if(a==='settings')openSettings();
+ else if(a==='settings')openCfg();
 }
 document.querySelectorAll('#topNav button,#rail button').forEach(b=>{
  b.onclick=()=>{
@@ -859,11 +592,6 @@ document.querySelectorAll('#topNav button,#rail button').forEach(b=>{
  };
 });
 $('enterPill').onclick=()=>openSystem(SYSTEMS[sel].id);
-$('playDescent').onclick=()=>{
- msg('Summoning DESCENT…',15000);
- if(window.KnightmareNative&&KnightmareNative.launchDescent){KnightmareNative.launchDescent(server)}
- else window.location.href=server+'/descent/';
-};
 $('selCard').onclick=e=>{
  if(e.target.closest&&e.target.closest('#peekPrev'))focusCard(Math.max(focusIdx-1,0));
  else if(e.target.closest&&e.target.closest('#peekNext'))focusCard(Math.min(focusIdx+1,current.length-1));
@@ -886,31 +614,15 @@ $('searchHome').addEventListener('input',onSearch);
 $('searchGames').addEventListener('input',onSearch);
 function openCfg(){
  $('serverUrl').value=server;
- $('cfgStatus').textContent='';
  const d=$('cfg');
  try{d.showModal()}catch(e){d.setAttribute('open','')}
  setTimeout(()=>$('serverUrl').focus(),30);
 }
 function closeCfg(){const d=$('cfg');try{d.close()}catch(e){d.removeAttribute('open')}}
-$('cfgCancel').onclick=()=>{localStorage.setItem('ka_configured','1');closeCfg()};
-$('cfgTest').onclick=async()=>{
- const base=$('serverUrl').value.trim().replace(/\/$/,'');
- const st=$('cfgStatus');const btn=$('cfgTest');
- if(!base){st.className='bad';st.textContent='Enter the server address first — e.g. http://192.168.1.51:8790';return}
- btn.disabled=true;btn.textContent='TESTING…';st.className='';st.textContent='Reaching '+base+' …';
- try{
-  const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
-  const r=await fetch(base+'/api/health',{signal:ctl.signal});
-  const j=await r.json();
-  st.className=j.ok?'ok':'bad';
-  st.textContent=j.ok?('✓ Connected — '+fmt(j.games)+' games indexed'+(j.version?' · server v'+j.version:'')+(j.rom_root_exists===false?' · WARNING: server cannot see its ROM folder':''))
-                      :'✗ Server answered, but not healthy. Check its config.';
- }catch(e){st.className='bad';st.textContent='✗ Cannot reach '+base+' — is Knightmare Server running on that machine, same network?'}
- btn.disabled=false;btn.textContent='TEST CONNECTION';
-};
+$('cfgCancel').onclick=closeCfg;
 $('cfgSave').onclick=()=>{
  server=$('serverUrl').value.trim().replace(/\/$/,'');
- localStorage.setItem('ka_configured','1');if(server)localStorage.setItem('ka_server',server);
+ if(server)localStorage.setItem('ka_server',server);
  else{localStorage.removeItem('ka_server');server=defaultServer()}
  closeCfg();goHome();load();
 };
@@ -929,62 +641,23 @@ function gridCols(){
 }
 document.addEventListener('keyup',e=>{if(e.key==='Enter')enterHeld=false});
 document.addEventListener('keydown',e=>{
- autoOff=true;clearInterval(auto);
- if($('cfg').open){
-  const ae=document.activeElement;
-  if(e.key==='Enter'){e.preventDefault();if(e.repeat)return;
-    if(ae&&ae.tagName==='BUTTON')ae.click();else $('cfgSave').click();return}
-  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();cycleFocus(1,'#cfg button')}
-  else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();cycleFocus(-1,'#cfg button')}
-  else if(e.key==='Escape'){e.preventDefault();closeCfg()}
-  return;
- }
  if(e.repeat){if(e.key==='Enter')e.preventDefault();return}
  if(e.key==='Enter'){e.preventDefault();if(enterHeld||Date.now()<selectGuardUntil)return;enterHeld=true}
+ if($('cfg').open)return;
  const ae=document.activeElement;
  const inInput=ae&&ae.tagName==='INPUT';
  if(e.key==='Escape'){
-  if(inInput){ae.blur();if(view==='games')goHome();return}
-  if(view==='games'||view==='settings'){goHome();setZone('carousel');$('enterPill').focus();return}
-  const now=Date.now();
-  if(now-lastBack<1000){if(window.KnightmareNative&&KnightmareNative.exitApp)KnightmareNative.exitApp();else msg('Press BACK again to exit',1200)}
-  else{lastBack=now;msg('Press BACK again to exit Knightmare Arcade',1200)}
+  if(inInput){ae.blur();if(view==='games')goHome()}
+  else if(view==='games')goHome();
   return;
  }
  if(inInput)return;
- if(view==='settings'){
-  if(e.key==='ArrowDown'){e.preventDefault();cycleFocus(1,'#topNav button,#setMenu button,#setActions button,#coreList button:not(:disabled)')}
-  else if(e.key==='ArrowUp'){e.preventDefault();cycleFocus(-1,'#topNav button,#setMenu button,#setActions button,#coreList button:not(:disabled)')}
-  else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();cycleFocus(e.key==='ArrowRight'?1:-1,'#coreList button:not(:disabled)')}
-  else if(e.key==='Enter'){if(ae&&ae.tagName==='BUTTON')ae.click()}
-  return;
- }
  if(view==='home'){
-  const topBtns=[].slice.call(document.querySelectorAll('#topNav button'));
-  const railBtns=[].slice.call(document.querySelectorAll('#rail button'));
-  if(zone==='top'){
-   if(e.key==='ArrowLeft'){e.preventDefault();cycleFocus(-1,'#topNav button')}
-   else if(e.key==='ArrowRight'){e.preventDefault();cycleFocus(1,'#topNav button')}
-   else if(e.key==='ArrowDown'){e.preventDefault();setZone('carousel');$('enterPill').focus()}
-   else if(e.key==='Enter'){if(ae&&ae.tagName==='BUTTON')ae.click()}
-  }else if(zone==='rail'){
-   if(e.key==='ArrowDown'){e.preventDefault();cycleFocus(1,'#rail button,#searchHome')}
-   else if(e.key==='ArrowUp'){e.preventDefault();
-     if(ae===railBtns[0]){setZone('top');(document.querySelector('#topNav button.on')||topBtns[0]).focus()}
-     else cycleFocus(-1,'#rail button,#searchHome')}
-   else if(e.key==='ArrowRight'){e.preventDefault();setZone('carousel');$('enterPill').focus()}
-   else if(e.key==='Enter'){if(ae&&ae.tagName==='BUTTON')ae.click()}
-  }else if(zone==='featured'){
-   if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();setZone('carousel');$('enterPill').focus()}
-   else if(e.key==='ArrowUp'){e.preventDefault();setZone('top');(document.querySelector('#topNav button.on')||topBtns[0]).focus()}
-   else if(e.key==='Enter'){$('playDescent').click()}
-  }else{ /* carousel */
-   if(e.key==='ArrowLeft'){e.preventDefault();rotate(-1)}
-   else if(e.key==='ArrowRight'){e.preventDefault();if(sel===SYSTEMS.length-1){setZone('featured');$('playDescent').focus()}else rotate(1)}
-   else if(e.key==='ArrowUp'){e.preventDefault();setZone('top');(document.querySelector('#topNav button.on')||topBtns[0]).focus()}
-   else if(e.key==='ArrowDown'){e.preventDefault();setZone('rail');railBtns[0].focus()}
-   else if(e.key==='Enter'){openSystem(SYSTEMS[sel].id)}
-  }
+  if(e.key==='ArrowLeft'){e.preventDefault();rotate(-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault();rotate(1)}
+  else if(e.key==='ArrowDown'){e.preventDefault();cycleFocus(1,'#topNav button,#rail button,#enterPill')}
+  else if(e.key==='ArrowUp'){e.preventDefault();cycleFocus(-1,'#topNav button,#rail button,#enterPill')}
+  else if(e.key==='Enter'){if(ae&&ae.tagName==='BUTTON')ae.click();else openSystem(SYSTEMS[sel].id)}
   return;
  }
  /* games view */
@@ -1028,10 +701,6 @@ $('grid').addEventListener('scroll',function(){
   if(keep&&keep.classList.contains('card'))focusCard(focusIdx);
  }
 });
-buildRing();buildSysList();updateHome();setZone('carousel');armAuto();
-let bootDone=false;function endBoot(){if(bootDone)return;bootDone=true;$('boot').classList.add('gone')}
-if(params.get('noboot')){$('boot').style.display='none';bootDone=true}
-setTimeout(endBoot,3800);
-document.addEventListener('keydown',e=>{if(!bootDone&&e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();endBoot()}},true);
-load().finally(()=>{setTimeout(endBoot,3800);if(params.get('view')==='games')openSystem(params.get('sys')||'snes');else if(params.get('view')==='settings')openSettings();else if(location.protocol==='file:'&&!params.get('server')&&!localStorage.getItem('ka_server')&&!localStorage.getItem('ka_configured'))openCfg()});
+buildRing();buildSysList();updateHome();armAuto();
+if(params.get('noboot'))$('boot').style.display='none';setTimeout(()=>$('boot').classList.add('gone'),2600);load().finally(()=>{setTimeout(()=>$('boot').classList.add('gone'),400);if(params.get('view')==='games')openSystem(params.get('sys')||'snes')});
 </script></body></html>
