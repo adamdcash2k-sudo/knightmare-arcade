@@ -311,7 +311,7 @@ dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.1
   <div class="kicker">FEATURED REALM · KNIGHTMARE ORIGINAL</div>
   <h2 id="featName">DESCENT</h2>
   <div class="sub" id="featSub">MOURNINGSTAR · FIVE LEVELS</div>
-  <div class="art"><img id="featArt" src="art/descent.jpg" alt="Descent"></div>
+  <div class="art"><img id="featArt" src="art/descent.jpg?v=eef1e1e5" alt="Descent"></div>
   <button id="playDescent" style="width:100%;margin-top:1.2vh;padding:1.3vh;border:1px solid var(--bright);letter-spacing:.24em;background:rgba(92,6,13,.55);color:#fff">▶ PLAY DESCENT</button>
   <div class="crt"><span>▶</span>&nbsp; 1080p • CRT FILTER</div>
   <div class="rule"></div>
@@ -403,7 +403,7 @@ dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.1
 
 <dialog id="cfg"><h2>YOUR GAME SERVER</h2>
 <p>Knightmare Arcade ships with no games. Point it at the Knightmare Server on <em>your</em> network that indexes <em>your</em> library — the installer prints this address when it finishes.</p>
-<p><input id="serverUrl" placeholder="http://192.168.1.2:8790" inputmode="url" autocomplete="off"></p>
+<p><input id="serverUrl" placeholder="http://192.168.1.51:8790" inputmode="url" autocomplete="off"></p>
 <p id="cfgStatus" role="status" style="min-height:1.6em"></p>
 <p><button id="cfgTest">TEST CONNECTION</button> <button id="cfgSave">SAVE &amp; RELOAD</button> <button id="cfgCancel">CANCEL</button></p></dialog>
 
@@ -421,7 +421,7 @@ const SYSTEMS=[
 const PICKS=/metroid|castlevania|mario|turtles|tmnt|zelda|mega ?man|contra|ninja gaiden|kirby|donkey kong/i;
 const PAGE=60;
 const params=new URLSearchParams(location.search);
-function defaultServer(){return location.protocol==='file:'?'http://192.168.1.2:8790':''}
+function defaultServer(){return location.protocol==='file:'?'http://192.168.1.51:8790':''}
 let server=(params.get('server')||localStorage.getItem('ka_server')||defaultServer()).replace(/\/$/,'');
 let games=[],art={},sel=2,view='home',current=[],page=0,focusIdx=0,auto=null,activeSys=null,viewLabel='',zone='carousel',autoOff=false,lastBack=0;function setZone(z){zone=z;document.body.dataset.zone=z}
 const $=id=>document.getElementById(id);
@@ -446,15 +446,28 @@ function clock(){
 }
 clock();setInterval(clock,30000);
 
+async function fetchJson(url,ms){
+ const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms||8000);
+ try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
+ finally{clearTimeout(t)}
+}
 async function load(){
- const jobs=[fetch(server+'/api/index'),fetch(server+'/api/art')];
- const res=await Promise.allSettled(jobs);
+ // CashSurface is the house server; Leviathan remains the fallback. If the
+ // saved/default server does not answer, try the other known house server
+ // once and persist whichever actually served the index.
+ const known=['http://192.168.1.51:8790','http://192.168.1.2:8790'];
+ const bases=server?[server].concat(known.filter(x=>x!==server)):[''];
  let ok=false;
- if(res[0].status==='fulfilled'&&res[0].value.ok){try{games=await res[0].value.json();ok=true}catch(e){games=[]}}
- else games=[];
- if(res[1].status==='fulfilled'&&res[1].value.ok){try{art=await res[1].value.json()}catch(e){art={}}}
- else art={};
- if(!ok)msg('Cannot reach game server '+(server||'(same origin)')+' — set it under SETTINGS. Your games stay on your network; nothing is bundled.',7000);
+ for(const base of bases){
+  try{
+   const idx=await fetchJson(base+'/api/index',8000);
+   let artData={};try{artData=await fetchJson(base+'/api/art',8000)}catch(e){}
+   games=Array.isArray(idx)?idx:[];art=artData||{};ok=true;
+   if(base!==server){server=base;try{localStorage.setItem('ka_server',server);localStorage.setItem('ka_configured','1')}catch(e){}}
+   break;
+  }catch(e){}
+ }
+ if(!ok){games=[];art={};msg('Cannot reach game server '+(server||'(same origin)')+' — set it under SETTINGS. Your games stay on your network; nothing is bundled.',7000)}
  buildRing();buildSysList();updateHome();
  if(view==='games')renderPage(false);
 }
@@ -883,7 +896,7 @@ $('cfgCancel').onclick=()=>{localStorage.setItem('ka_configured','1');closeCfg()
 $('cfgTest').onclick=async()=>{
  const base=$('serverUrl').value.trim().replace(/\/$/,'');
  const st=$('cfgStatus');const btn=$('cfgTest');
- if(!base){st.className='bad';st.textContent='Enter the server address first — e.g. http://192.168.1.2:8790';return}
+ if(!base){st.className='bad';st.textContent='Enter the server address first — e.g. http://192.168.1.51:8790';return}
  btn.disabled=true;btn.textContent='TESTING…';st.className='';st.textContent='Reaching '+base+' …';
  try{
   const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);

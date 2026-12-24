@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Knightmare Arcade - network ROM launcher. Serves index/UI, on launch copies single ROM NAS->stick temp via ADB, starts RetroArch."""
-import json, os, subprocess, urllib.parse, datetime
+import json, os, subprocess, urllib.parse, urllib.request, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -8,6 +8,7 @@ INDEX = os.path.join(BASE, "index.json")
 ADB = os.environ.get("ARCADE_ADB", r"C:\Users\Adam\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools\adb.exe")
 STICK = "192.168.1.140:5555"
 NAS = r"\\192.168.1.3\Entrance\Games\Retropie\roms"
+FALLBACK = os.environ.get("ARCADE_FALLBACK","")  # e.g. http://192.168.1.2:8790 (Leviathan ROM source)
 CORES = {"gb":"Gambatte","nes":"FCEUmm","snes":"Snes9x - Current","megadrive":"Genesis Plus GX","gba":"mGBA","n64":"Mupen64Plus-Next","psx":"PCSX ReARMed","Atari Jaguar":"Virtual Jaguar"}
 CORE_SO = {"gb":"gambatte_libretro_android.so","nes":"fceumm_libretro_android.so","snes":"snes9x_libretro_android.so","megadrive":"genesis_plus_gx_libretro_android.so","gba":"mgba_libretro_android.so","n64":"mupen64plus_next_gles3_libretro_android.so","psx":"pcsx_rearmed_libretro_android.so","Atari Jaguar":"virtualjaguar_libretro_android.so"}
 CORE_DIR = "/data/data/com.retroarch.ra32/cores/"
@@ -98,6 +99,10 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Headers","Content-Type")
         self.send_header("Access-Control-Allow-Methods","GET,POST,OPTIONS")
         super().end_headers()
+    def handle_one_request(self):
+        try: super().handle_one_request()
+        except Exception:
+            import traceback; log("handler crash\n"+traceback.format_exc())
     def do_OPTIONS(self):
         self.send_response(204);self.end_headers()
     def do_GET(self):
@@ -116,7 +121,7 @@ class H(BaseHTTPRequestHandler):
                 ctype="text/html" if full.endswith(".html") else "application/javascript" if full.endswith(".js") else "application/wasm" if full.endswith(".wasm") else "image/png" if full.endswith(".png") else "application/octet-stream"
                 data=open(full,'rb').read()
                 self.send_response(200);self.send_header("Content-Type",ctype);self.send_header("Content-Length",str(len(data)))
-                self.send_header("Cross-Origin-Opener-Policy","same-origin");self.send_header("Cross-Origin-Embedder-Policy","require-corp")
+                self.send_header("Cross-Origin-Opener-Policy","same-origin");self.send_header("Cross-Origin-Embedder-Policy","require-corp");self.send_header("Cache-Control","no-cache")
                 self.end_headers();self.wfile.write(data)
             else: self.send_response(404);self.end_headers()
         elif p.startswith("/art/") or p.startswith("/consoles/"):
@@ -125,7 +130,7 @@ class H(BaseHTTPRequestHandler):
             if full.startswith(BASE) and os.path.isfile(full):
                 ctype="image/png" if full.endswith(".png") else "image/webp" if full.endswith(".webp") else "image/jpeg" if full.endswith((".jpg",".jpeg")) else "image/svg+xml"
                 data=open(full,'rb').read()
-                self.send_response(200);self.send_header("Content-Type",ctype);self.send_header("Content-Length",str(len(data)));self.send_header("Cache-Control","public, max-age=86400");self.end_headers();self.wfile.write(data)
+                self.send_response(200);self.send_header("Content-Type",ctype);self.send_header("Content-Length",str(len(data)));self.send_header("Cache-Control","public, max-age=300, must-revalidate");self.end_headers();self.wfile.write(data)
             else: self.send_response(404);self.end_headers()
         elif p=="/api/rom":
             # M2 embedded playback: stream one indexed ROM to the Arcade app,
@@ -136,6 +141,17 @@ class H(BaseHTTPRequestHandler):
             games=json.load(open(INDEX))
             match=[g for g in games if g["system"]==system and g["file"]==file]
             src=os.path.join(NAS,system,file) if match else ""
+            if match and not os.path.isfile(src) and FALLBACK:
+                # NAS not reachable from this host (e.g. CashSurface SYSTEM
+                # task): proxy the single ROM from the fallback server.
+                u=FALLBACK+"/api/rom?system="+urllib.parse.quote(system)+"&file="+urllib.parse.quote(file)
+                try:
+                    with urllib.request.urlopen(u,timeout=120) as r:
+                        data=r.read()
+                    self.send_response(200);self.send_header("Content-Type","application/octet-stream")
+                    self.send_header("Content-Length",str(len(data)));self.end_headers();self.wfile.write(data);return
+                except Exception as e:
+                    log(f"rom proxy fail {e}")
             if not match or not os.path.isfile(src):
                 body=json.dumps({"ok":False,"error":"ROM not in index or not reachable"}).encode()
                 self.send_response(404);self.send_header("Content-Type","application/json");self.end_headers();self.wfile.write(body)
