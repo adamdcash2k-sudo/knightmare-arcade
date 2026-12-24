@@ -48,7 +48,7 @@ class MainActivity : Activity() {
         val mapped = when (event.keyCode) {
             KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START,
             KeyEvent.KEYCODE_DPAD_CENTER -> KeyEvent.KEYCODE_ENTER
-            KeyEvent.KEYCODE_BUTTON_B -> KeyEvent.KEYCODE_ESCAPE
+            KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> KeyEvent.KEYCODE_ESCAPE
             else -> event.keyCode
         }
         if (mapped != event.keyCode) {
@@ -59,10 +59,8 @@ class MainActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        // D-pad / Enter / Back flow into the web UI's keyboard handlers.
-        if (keyCode == KeyEvent.KEYCODE_BACK && web.canGoBack()) {
-            web.goBack(); return true
-        }
+        // Back is mapped to Escape in dispatchKeyEvent; the UI handles
+        // one-level-back and double-back-to-exit. Never exit directly here.
         return super.onKeyDown(keyCode, event)
     }
 

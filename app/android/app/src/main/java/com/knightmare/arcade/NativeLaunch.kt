@@ -23,6 +23,9 @@ import kotlin.concurrent.thread
 class NativeLaunch(private val activity: Activity, private val web: WebView) {
 
     @JavascriptInterface
+    fun exitApp() { activity.runOnUiThread { activity.finish() } }
+
+    @JavascriptInterface
     fun isEmbedded(system: String): Boolean = system == "snes"
 
     /** Async; returns true if the embedded path took the launch. */
