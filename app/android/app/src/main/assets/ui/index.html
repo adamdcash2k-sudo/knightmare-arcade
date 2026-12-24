@@ -395,7 +395,7 @@ dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.1
  </div>
 </footer>
 
-<div id="boot"><img src="art/loading.jpg" alt=""><div class="bootlogo"><img src="art/logo.webp" alt="KNIGHTMARE ARCADE"><div class="boottxt">SUMMONING THE VAULT…</div></div></div>
+<div id="boot"><img src="art/loading.jpg" alt=""><div class="bootlogo"><img src="art/logo.webp" alt="KNIGHTMARE ARCADE"><div class="boottxt">SUMMONING THE VAULT… &nbsp;·&nbsp; PRESS A TO ENTER</div></div></div>
 <div id="msg" role="status"></div>
 
 <dialog id="cfg"><h2>YOUR GAME SERVER</h2>
@@ -1006,5 +1006,9 @@ $('grid').addEventListener('scroll',function(){
  }
 });
 buildRing();buildSysList();updateHome();setZone('carousel');armAuto();
-if(params.get('noboot'))$('boot').style.display='none';setTimeout(()=>$('boot').classList.add('gone'),2600);load().finally(()=>{setTimeout(()=>$('boot').classList.add('gone'),400);if(params.get('view')==='games')openSystem(params.get('sys')||'snes');else if(params.get('view')==='settings')openSettings();else if(location.protocol==='file:'&&!params.get('server')&&!localStorage.getItem('ka_server')&&!localStorage.getItem('ka_configured'))openCfg()});
+let bootDone=false;function endBoot(){if(bootDone)return;bootDone=true;$('boot').classList.add('gone')}
+if(params.get('noboot')){$('boot').style.display='none';bootDone=true}
+setTimeout(endBoot,3800);
+document.addEventListener('keydown',e=>{if(!bootDone&&e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();endBoot()}},true);
+load().finally(()=>{setTimeout(endBoot,3800);if(params.get('view')==='games')openSystem(params.get('sys')||'snes');else if(params.get('view')==='settings')openSettings();else if(location.protocol==='file:'&&!params.get('server')&&!localStorage.getItem('ka_server')&&!localStorage.getItem('ka_configured'))openCfg()});
 </script></body></html>
