@@ -13,6 +13,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -97,11 +98,13 @@ class GameActivity : Activity() {
             isFocusable = true
         }
         overlay = buildOverlay()
-        val root = FrameLayout(this).apply {
-            setBackgroundColor(Color.BLACK)
-            addView(glView, FrameLayout.LayoutParams(-1, -1))
-            addView(overlay, FrameLayout.LayoutParams(-1, -1))
-        }
+        val root = FrameLayout(this)
+        root.setBackgroundColor(Color.BLACK)
+        val full = ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        root.addView(glView, full)
+        root.addView(overlay, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
         glView.requestFocus()
         startThreads()
