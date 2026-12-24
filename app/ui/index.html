@@ -5,7 +5,7 @@
 <style>
 :root{--bg:#050304;--blood:#c1121f;--bright:#ff2438;--deep:#5c060d;--bone:#e9dfca;--dim:#a99c84;--faint:#6f6455;--panel:rgba(12,5,8,.78);--line:rgba(193,18,31,.55)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#050304 url('art/bg-cathedral.jpg?v=91fbd9b7') center/cover no-repeat fixed;color:var(--bone);font-family:Georgia,'Times New Roman',Times,serif}
+html,body{margin:0;height:100%;overflow:hidden;background:#050304;color:var(--bone);font-family:Georgia,'Times New Roman',Times,serif}
 button,input{font:inherit;color:var(--bone)}
 button{cursor:pointer;background:none;border:0}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:1px solid var(--bright);outline-offset:2px;box-shadow:0 0 22px rgba(255,36,56,.75),inset 0 0 18px rgba(193,18,31,.35)}
@@ -13,7 +13,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:1px so
 
 /* ---------- cathedral backdrop: arches, rose window, fog, scanlines ---------- */
 .arches{display:none}
-.bgvideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.58;filter:brightness(.66) saturate(1.05);pointer-events:none}
+.bgvideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.9;filter:brightness(.82) saturate(1.05);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.bgvideo{display:none}}
 body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(5,3,4,.42),rgba(5,3,4,.16) 40%,rgba(5,3,4,.68));pointer-events:none;z-index:1}
 header,main,footer{position:relative;z-index:5}
@@ -95,7 +95,7 @@ main{position:relative;z-index:5;height:calc(100vh - 13.5vh - 6vh)}
 .thumbs img,.thumbs .ph{flex:1;width:31%;height:6.4vh;object-fit:cover;border:1px solid rgba(193,18,31,.45);background:#160608}
 #featPanel{position:absolute;right:2.6vw;top:3.5vh;width:17.5vw;z-index:6}
 #featPanel .art{margin-top:1.4vh;height:21vh;border:1px solid rgba(193,18,31,.5);overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#5c060d,#0a0305 72%)}
-#featPanel .art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 16px rgba(255,36,56,.6))}
+#featPanel .art img{width:100%;height:100%;object-fit:cover;object-position:center 30%;filter:drop-shadow(0 0 16px rgba(255,36,56,.6))}
 #featPanel ul{list-style:none;margin:1.2vh 0;padding:0;font-size:clamp(11px,.85vw,16px);letter-spacing:.14em;line-height:2;color:#cfc3ab}
 #featPanel ul b{color:var(--bone);font-weight:normal}
 #featPanel .crt{margin-top:1.2vh;font-size:clamp(11px,.85vw,16px);letter-spacing:.16em}
@@ -246,8 +246,8 @@ dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.1
 @media (max-width:1100px){#featPanel{width:19vw;right:2vw}#stage{right:21vw;left:21vw}.brand{min-width:0}nav.top{gap:1.2vw}.player .who,.player .lvl,.player .bar{display:none}}
 @media (max-width:760px){#nowPanel{display:none}#homeView .rail{width:34vw}#stage{left:36vw}.clock{display:none}}
 </style></head><body>
-<video class="bgvideo" autoplay muted loop playsinline preload="auto" poster="art/bg-cathedral.jpg?v=91fbd9b7" aria-hidden="true"><source src="art/bg-cathedral.mp4?v=d919ff3d" type="video/mp4"></video>
-<script>(function(){var v=document.querySelector(".bgvideo");if(!v)return;document.addEventListener("visibilitychange",function(){if(document.hidden){v.pause()}else{v.play().catch(function(){})}});v.play().catch(function(){});})();</script>
+<video class="bgvideo" autoplay muted loop playsinline preload="auto" poster="art/bg-cathedral.jpg" aria-hidden="true"><source src="art/bg-cathedral.mp4" type="video/mp4"></video>
+<script>(function(){var v=document.querySelector(".bgvideo");if(!v)return;v.muted=true;function go(){var p=v.play();if(p)p.catch(function(){})}v.addEventListener("canplay",go);v.addEventListener("loadeddata",go);document.addEventListener("visibilitychange",function(){if(document.hidden){v.pause()}else{go()}});go();setInterval(function(){if(!document.hidden&&v.paused)go()},4000);})();</script>
 
 <svg class="arches" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><path id="arch" d="M0,1080 L0,470 Q0,250 150,95 Q300,250 300,470 L300,1080 M38,1080 L38,480 Q38,285 150,160 Q262,285 262,480 L262,1080" fill="none"/></defs>
@@ -315,7 +315,7 @@ dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.1
   <div class="kicker">FEATURED REALM · KNIGHTMARE ORIGINAL</div>
   <h2 id="featName">DESCENT</h2>
   <div class="sub" id="featSub">MOURNINGSTAR · FIVE LEVELS</div>
-  <div class="art"><img id="featArt" src="art/descent.jpg?v=84b7b9dd" alt="Descent"></div>
+  <div class="art"><img id="featArt" src="art/descent.jpg" alt="Descent"></div>
   <button id="playDescent" style="width:100%;margin-top:1.2vh;padding:1.3vh;border:1px solid var(--bright);letter-spacing:.24em;background:rgba(92,6,13,.55);color:#fff">▶ PLAY DESCENT</button>
   <div class="crt"><span>▶</span>&nbsp; 1080p • CRT FILTER</div>
   <div class="rule"></div>
@@ -395,7 +395,7 @@ dialog button{border:1px solid var(--line);padding:1.1vh 1.4vw;letter-spacing:.1
   <span class="hint"><b>X</b>DETAILS</span>
   <span class="hint"><b>Y</b>FAVORITE</span>
  </div>
- <div class="mid">◆ ◆ ◆</div>
+ <div class="mid">◆ v0.2.2 ◆</div>
  <div class="grp">
   <span class="hint">◀ ▶&nbsp; <span id="browseWhat">BROWSE CONSOLES</span></span>
   <span class="hint">✜&nbsp; PRESS START TO BEGIN</span>
