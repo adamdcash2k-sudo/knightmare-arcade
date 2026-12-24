@@ -34,6 +34,8 @@ class MainActivity : Activity() {
             // exposed to remote pages; keep it that way if remote UI loading
             // is ever added (gate on origin first).
             addJavascriptInterface(CoreManager(this@MainActivity, this), "KnightmareCores")
+            // M2 embedded SNES bridge: window.KnightmareNative (NativeLaunch.kt).
+            addJavascriptInterface(NativeLaunch(this@MainActivity, this), "KnightmareNative")
             isFocusable = true
             isFocusableInTouchMode = true
             loadUrl("file:///android_asset/ui/index.html")

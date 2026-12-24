@@ -5,6 +5,7 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <application android:label="Knightmare Arcade" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
         android:banner="@drawable/banner" android:usesCleartextTraffic="true"
+        android:extractNativeLibs="true"
         android:theme="@style/Theme.Knightmare">
         <activity android:name=".MainActivity" android:exported="true"
             android:screenOrientation="landscape" android:configChanges="orientation|screenSize|keyboardHidden">
@@ -14,5 +15,9 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- M2 embedded game screen (in-app libretro frontend). -->
+        <activity android:name=".GameActivity" android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
     </application>
 </manifest>

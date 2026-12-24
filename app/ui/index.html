@@ -622,6 +622,13 @@ function selectGame(g,i){
 async function launch(g){
  if(!g||Date.now()<selectGuardUntil)return;guardSelect();
  msg('Summoning '+g.title+'…',15000);
+ // M2 embedded playback: SNES plays in-app (no RetroArch) when the native
+ // bridge is present; everything else keeps the server launch path.
+ if(window.KnightmareNative&&KnightmareNative.isEmbedded(g.system)){
+  try{
+   if(KnightmareNative.launchGame(server,g.system,g.file,g.title)){rememberRecent(g);return}
+  }catch(e){}
+ }
  try{
   const r=await fetch(server+'/api/launch',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({system:g.system,file:g.file,core:(coreById(coreDefault(g.system))||{}).file||''})});

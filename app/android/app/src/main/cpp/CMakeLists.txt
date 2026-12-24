@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(knightmare_frontend CXX)
+add_library(knightmare_frontend SHARED frontend.cpp)
+target_compile_features(knightmare_frontend PRIVATE cxx_std_17)
+target_link_libraries(knightmare_frontend android log dl)

@@ -52,3 +52,16 @@ No Mupen config dir on stick → core likely never downloaded in RetroArch
 (private cores dir unreadable via ADB). Fix interim: Adam downloads
 "Mupen64Plus-Next" in RetroArch Online Updater once, or standalone phase
 bundles the core and removes this failure mode entirely.
+
+### M2 SNES prototype (Dec 23–24, 2026)
+Embedded in-app SNES playback implemented: JNI libretro frontend
+(`app/android/app/src/main/cpp/frontend.cpp`, dlopen core), GameActivity
+(GLSurfaceView texture + AudioTrack + gamepad/remote mapping + pause overlay
+Resume/Save/Load/Exit), save states + SRAM in app-private storage
+(`files/states|saves/snes/`), UI launch for SNES via `KnightmareNative`
+bridge downloading the ROM from server `GET /api/rom` into app cache
+(unzipping library .zips). Core resolution: core-manager download
+(`files/cores/`) first, bundled `jniLibs/armeabi-v7a` Snes9x .so fallback;
+CI fetches the .so from the libretro buildbot at build time (not committed).
+LICENSE FLAG: Snes9x carries non-commercial clauses — prototype/personal use
+only until reviewed; swap to bsnes (GPLv3) or license before any sale.
